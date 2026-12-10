@@ -499,3 +499,57 @@ bash /sdcard/Download/neronet-spike.sh
 2. 登录态保持期间不要再手动/自动重启 QQ
 3. 关注 QQ 安全中心（手机QQ → 设置 → 账号安全 → 设备管理 / aq.qq.com）的风险解除流程
 4. 若上游修复 proot 兼容（issue #21），重启用前先在小号上验证，并避免"强制重启 QQ"这类行为
+## 13. 2.2.2 PRoot 支持复测（2026-12-10）
+
+**结论：2.2.2 把「启动 / 注入」这条路打通了，但 native 运行时在 PRoot 下仍无法保持连接，
+所以暂时不能作为 OpenQQ 的替代方案接入 App。**
+
+### 13.1 环境
+
+- 包：`NeroNet-2.2.2-linux-arm64-with-node`（51 MB）
+- 容器：Ubuntu 24.04 / `proot -0`（fake root）/ Android 10 / 手机 OnePlus 6
+- QQ：`/opt/QQ/qq` 3.2.35-54395（OpenQQ 装的同一份）
+- 额外安装：`xdotool`、`zbar-tools`、`qrencode`（Xvfb / convert / node / libasound 已有）
+
+### 13.2 这次通过的部分（2.1.2 时全部不通）
+
+| 项 | 结果 |
+|---|---|
+| `under_proot()` | `TracerPid` → `comm=proot` ✅，root 拒绝未误触发 |
+| `own(pid)` | `id -u=0` 与 `/proc/<pid>` uid 一致 → 天然为真，**不再需要 JS 补丁** |
+| maps 匹配 | 2.2.2 改成 inode+device 匹配，PRoot 路径不翻译也不影响 |
+| 虚拟显示 | 自动起 `Xvfb :90`，QQ 登录窗正常渲染（截图确认） |
+| QQ 启动 | 自动追加 `--no-sandbox`，主进程 + zygote 稳定 |
+| 注入 | QQ 内 `neronet_live_binding.so` 4 段映射、`wrapper.node` 4 段映射、`LD_PRELOAD` 正确 |
+| WebUI | `5099` 200、`5100` 200 |
+
+### 13.3 仍然失败的部分
+
+```
+reason=component-not-loaded → action=restart-qq ×3
+→ NERONET_QQ_RESTART_LIMIT（standby）
+另一次运行： reason=NERONET_NATIVE_CLOSED → standbyQQExited
+```
+
+- 状态机循环：`正在接入 QQ → 正在等待 QQ 完成登录 → 与 QQ 的连接中断，正在恢复`
+- 从未到达 ready；OneBot `3000/3001` 始终未监听，`data/run` 为空
+- 登录前那一轮就把 3 次重启额度耗尽；**登录成功后再跑 `./start.sh` 仍是同一循环**
+
+### 13.4 已排除的因素
+
+- 会话失效（QQ 提示「用户身份已失效」）→ 重新登录成功后症状不变
+- 双 supervisor 冲突（提示「另一个文件夹里的组件」）→ `stop.sh` + 杀 QQ + 全新 `start.sh` 后复现
+- **包路径过长**（unix socket 108 上限）→ 移到 `/root/nn` 短路径后症状不变
+- 登录时机 → 用 `xdotool` 每 4 秒点登录按钮（覆盖每次重启后的窗口），仍 `NERONET_NATIVE_CLOSED`
+
+### 13.5 判断
+
+PRoot 下 native host ↔ supervisor 的 IPC 在 QQ 进程里保持不住（`NERONET_NATIVE_CLOSED`）。
+上游 `docs/PROOT.md` 写明「只在安卓 14 模拟器（4 GB）上完整测试过」，本机是 Android 10 + 本 App
+自带的 proot，属于其测试矩阵之外。**在拿到上游修复前，不做 App 内的 NeroNet 接入入口。**
+
+### 13.6 现场
+
+- 包保留在 `/root/nn`（未删除，方便后续复测）
+- NeroNet / QQ 进程均已停止；OpenQQ 未启动
+- 诊断：`/root/nn/data/supervisor-metadata.jsonl`、`/root/nn/data/logs/neronet-2026-12-10.log`
