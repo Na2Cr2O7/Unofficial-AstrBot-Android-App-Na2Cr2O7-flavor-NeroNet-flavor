@@ -9,6 +9,7 @@ import 'package:settings/settings.dart';
 import '../../core/config/environment_config.dart';
 import '../../core/constants/scripts.dart' as scripts;
 import '../../core/utils/file_utils.dart';
+import 'openqq_controller.dart';
 import 'terminal_controller.dart';
 
 /// NeroNet (PRoot experimental support, 2.3.3+) defaults.
@@ -22,11 +23,19 @@ class NeroNetDefaults {
   static const int webPort = 5099;
   static const int oneBotHttpPort = 3000;
   static const int oneBotWsPort = 3001;
+  static const int vncPort = 5901;
+  static const int novncPort = 6081;
+
+  /// NeroNet 首次登录的 WebUI 临时管理密码（修改密码后该文件会被删除）。
+  static const String initialPasswordFile =
+      '/root/NeroNet-2.3.3-linux-arm64-with-node/data/webui-initial-password.txt';
 
   static const List<String> assets = [
     'neronet-install.sh',
     'neronet-start.sh',
     'neronet-stop.sh',
+    'neronet-vnc-start.sh',
+    'neronet-vnc-stop.sh',
   ];
 }
 
@@ -41,6 +50,7 @@ class NeroNetInstance {
   bool stopping = false;
   bool installing = false;
   bool loggedIn = false;
+  bool vncRunning = false;
 
   Map<String, dynamic> toStorage() => {
         'version': version,
@@ -166,6 +176,7 @@ class NeroNetController extends GetxController {
       throw StateError('NeroNet 尚未安装');
     }
     await _copyAssetsToUbuntu();
+    await _stopOtherFramework();
     instance.starting = true;
     instance.lastError = '';
     busy.value = true;
@@ -314,6 +325,73 @@ class NeroNetController extends GetxController {
       }
     }
     return changed;
+  }
+
+  /// 切换框架：如果 OpenQQ 正在运行，先把它停掉，避免旧 QQ 带着
+  /// openqq-bootstrap.so 的注入被 NeroNet 复用。
+  Future<void> _stopOtherFramework() async {
+    try {
+      if (!Get.isRegistered<OpenQQController>()) return;
+      final other = Get.find<OpenQQController>();
+      if (!other.instance.running && !other.instance.starting) return;
+      Log.w('检测到 OpenQQ 在运行，先停止它再启动 NeroNet', tag: 'NeroNet');
+      await other.stop();
+      for (var i = 0;
+          i < 60 && (other.instance.running || other.instance.stopping);
+          i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      await Future<void>.delayed(const Duration(seconds: 1));
+    } catch (e) {
+      Log.w('停止 OpenQQ 失败: $e', tag: 'NeroNet');
+    }
+  }
+
+  /// 读取 NeroNet WebUI 首次登录的临时管理密码（不存在时返回 null）。
+  Future<String?> readInitialPassword() async {
+    try {
+      final file = File(
+          '${scripts.ubuntuPath}${NeroNetDefaults.initialPasswordFile}');
+      if (!await file.exists()) return null;
+      final text = (await file.readAsString()).trim();
+      return text.isEmpty ? null : text;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 启动 noVNC（x11vnc 5901 → websockify 6081），显示 NeroNet 的 QQ 登录画面。
+  Future<void> startVnc() async {
+    await _copyAssetsToUbuntu();
+    await _home.prepareTerminalEnvironment();
+    await _home.terminalTabManager.addCommandTerminalTab(
+      title: '启动 NeroNet 登录画面',
+      command: _ubuntuCommand('bash /root/neronet-vnc-start.sh'),
+      showInTerminal: true,
+      onOutput: (output) {
+        if (output.contains('noVNC:')) {
+          instance.vncRunning = true;
+          update();
+        }
+      },
+      onCommandExit: (code) {
+        if (code == 0) instance.vncRunning = true;
+        update();
+      },
+    );
+  }
+
+  Future<void> stopVnc() async {
+    await _home.prepareTerminalEnvironment();
+    await _home.terminalTabManager.addCommandTerminalTab(
+      title: '停止 NeroNet 登录画面',
+      command: _ubuntuCommand('bash /root/neronet-vnc-stop.sh'),
+      showInTerminal: false,
+      onCommandExit: (_) {
+        instance.vncRunning = false;
+        update();
+      },
+    );
   }
 
   Future<void> _refreshLoginState() async {

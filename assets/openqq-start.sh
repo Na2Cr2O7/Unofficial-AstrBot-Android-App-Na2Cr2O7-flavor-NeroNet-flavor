@@ -19,6 +19,18 @@ if pgrep -f 'node src/main\.mjs' >/dev/null 2>&1; then
   exit 0
 fi
 
+# 切换框架：如果 NeroNet 在跑，先停掉它和它注入的 QQ（NeroNet 组件会被带进新 QQ）。
+if pgrep -f 'NeroNet-.*/app/index.mjs supervisor' >/dev/null 2>&1; then
+  echo "Stopping NeroNet before starting OpenQQ"
+  pkill -f 'NeroNet-.*/app/index.mjs supervisor' 2>/dev/null || true
+  pkill -f 'x11vnc -display :90' 2>/dev/null || true
+  pkill -f 'websockify.*:6081' 2>/dev/null || true
+  pkill -f 'Xvfb :90' 2>/dev/null || true
+fi
+# 残留的 QQ 可能带着 NeroNet 的注入，统一清掉
+pkill -f '/opt/QQ/qq' 2>/dev/null || true
+sleep 1
+
 # Clean up processes left behind by a previous proot session. Do not use
 # PID files here: guest PIDs are not stable across proot sessions and a stale
 # file can point at the new proot process itself.

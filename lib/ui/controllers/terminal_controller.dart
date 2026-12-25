@@ -285,6 +285,14 @@ class HomeController extends GetxController {
     Log.i('已检测到 AstrBot 首次登录成功，停止初始密码辅助', tag: 'AstrBot');
   }
 
+  /// 给「显示临时密码」用：必要时从启动日志里再抓一次控制台打印的初始账号密码。
+  Future<String?> revealAstrBotInitialPassword() async {
+    if (_initialAstrBotPassword == null) {
+      _captureInitialCredentials(_startupLogText);
+    }
+    return _initialAstrBotPassword;
+  }
+
   Future<bool> copyAstrBotInitialPassword() async {
     if (!isAstrBotInstalled ||
         !isAstrBotActive ||
@@ -2805,6 +2813,12 @@ fi
 
   void requestOpenNeroNetWebUi() {
     const targetId = 'neronet-webui';
+    showWebUiTarget(targetId);
+    pendingWebUiTargetId.value = targetId;
+  }
+
+  void requestOpenNeroNetVnc() {
+    const targetId = 'neronet-vnc';
     showWebUiTarget(targetId);
     pendingWebUiTargetId.value = targetId;
   }

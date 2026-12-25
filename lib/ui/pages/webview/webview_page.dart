@@ -1222,6 +1222,19 @@ class _WebViewPageState extends State<WebViewPage> {
         ? Get.find<NeroNetController>()
         : null;
     if (neroNet?.instance.installed == true &&
+        !hidden.contains('neronet-vnc')) {
+      const url = 'http://127.0.0.1:6081/vnc.html?autoconnect=true';
+      targets.add(
+        _WebUiTarget(
+          id: 'neronet-vnc',
+          title: 'NeroNet 登录',
+          icon: Icons.qr_code_2,
+          url: url,
+          controller: _getCustomController(url),
+        ),
+      );
+    }
+    if (neroNet?.instance.installed == true &&
         !hidden.contains('neronet-webui')) {
       const url = 'http://127.0.0.1:5099';
       targets.add(
@@ -1559,6 +1572,7 @@ class _WebViewPageState extends State<WebViewPage> {
     if (target.id == 'opencode' ||
         target.id == 'openqq-webui' ||
         target.id == 'neronet-webui' ||
+        target.id == 'neronet-vnc' ||
         target.id.startsWith('napcat:') ||
         target.customWebViewIndex != null) {
       final controller = _customControllers.remove(target.url);

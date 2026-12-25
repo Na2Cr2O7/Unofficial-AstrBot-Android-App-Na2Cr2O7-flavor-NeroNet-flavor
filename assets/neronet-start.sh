@@ -21,6 +21,21 @@ port_open() {
 if pgrep -f 'NeroNet-.*/app/index.mjs supervisor' >/dev/null 2>&1; then
   log 'NeroNet 已在运行'
 else
+  # 切换框架时清理上一个框架的残留注入：OpenQQ 会给 QQ 注入 openqq-bootstrap.so，
+  # NeroNet 需要自己的 neronet_live_binding.so —— 旧 QQ 不退出就会顶着旧注入。
+  if pgrep -f 'node src/main\.mjs' >/dev/null 2>&1 || pgrep -f 'openqq-display-start\.sh' >/dev/null 2>&1; then
+    log '检测到 OpenQQ 在运行，先停止 OpenQQ 及其 QQ 进程'
+    pkill -f 'openqq-display-start\.sh' 2>/dev/null || true
+    pkill -f 'openqq-node-start\.sh' 2>/dev/null || true
+    pkill -f 'node src/main\.mjs' 2>/dev/null || true
+    pkill -f 'x11vnc -display :1' 2>/dev/null || true
+    pkill -f 'websockify.*:6080' 2>/dev/null || true
+    pkill -f 'Xvfb :1' 2>/dev/null || true
+  fi
+  # supervisor 没在跑时，残留的 QQ / 虚拟显示都可能是旧注入的，统一清掉再启动
+  pkill -f '/opt/QQ/qq' 2>/dev/null || true
+  pkill -f 'Xvfb :90' 2>/dev/null || true
+  sleep 1
   log "启动 NeroNet（日志: $NERONET_DIR/.runtime/start.log）"
   nohup ./start.sh > .runtime/start.log 2>&1 &
   disown 2>/dev/null || true

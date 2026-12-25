@@ -11,6 +11,7 @@ import '../../core/config/environment_config.dart';
 import '../../core/config/service_ports.dart';
 import '../../core/constants/scripts.dart' as scripts;
 import '../../core/utils/file_utils.dart';
+import 'neronet_controller.dart';
 import 'terminal_controller.dart';
 
 class OpenQQDefaults {
@@ -286,6 +287,24 @@ class OpenQQController extends GetxController {
     await _copyAssetsToUbuntu();
     if (await _home.isPortAvailable(ServicePorts.dashboardPort)) {
       throw StateError('请先启动 AstrBot');
+    }
+    // 切换框架：NeroNet 在跑时先停掉它，避免 QQ 带着 neronet_live_binding.so 的注入
+    if (Get.isRegistered<NeroNetController>()) {
+      final other = Get.find<NeroNetController>();
+      if (other.instance.running || other.instance.starting) {
+        Log.w('检测到 NeroNet 在运行，先停止它再启动 OpenQQ', tag: 'OpenQQ');
+        try {
+          await other.stop();
+          for (var i = 0;
+              i < 60 && (other.instance.running || other.instance.stopping);
+              i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+          }
+          await Future<void>.delayed(const Duration(seconds: 1));
+        } catch (e) {
+          Log.w('停止 NeroNet 失败: $e', tag: 'OpenQQ');
+        }
+      }
     }
     instance.starting = true;
     instance.running = false;

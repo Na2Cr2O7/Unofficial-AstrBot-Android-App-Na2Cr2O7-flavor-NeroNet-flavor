@@ -175,6 +175,10 @@ class _LauncherPageState extends State<LauncherPage>
 
   Future<void> _handleAstrBotMenu(String action) async {
     switch (action) {
+      case 'show_initial_password':
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        if (!mounted) return;
+        await _showAstrBotTempPassword();
       case 'copy_initial_password':
         await _copyAstrBotInitialPassword();
       case 'reset_dashboard_password':
@@ -1169,6 +1173,21 @@ Future<bool> _anyFileExists(List<File> files) async {
                       homeController.initialPasswordAssistanceCompleted.value;
                   return [
                     PopupMenuItem<String>(
+                      value: 'show_initial_password',
+                      enabled: !completed,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.key, size: 20),
+                          const SizedBox(width: 12),
+                          Flexible(
+                            child: Text(
+                              completed ? '显示初始密码（已完成首次登录）' : '显示初始密码',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
                       value: 'copy_initial_password',
                       enabled: !completed,
                       child: Row(
@@ -1327,6 +1346,9 @@ Future<bool> _anyFileExists(List<File> files) async {
                         case 'syncAstrBot':
                           await _syncNeroNetWithAstrBot();
                           break;
+                        case 'tempPassword':
+                          await _showNeroNetTempPassword();
+                          break;
                       }
                     },
                     itemBuilder: (context) => [
@@ -1345,6 +1367,10 @@ Future<bool> _anyFileExists(List<File> files) async {
                       const PopupMenuItem(
                         value: 'syncAstrBot',
                         child: Text('对接 AstrBot'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'tempPassword',
+                        child: Text('显示 WebUI 临时密码'),
                       ),
                     ],
                   ),
@@ -1383,13 +1409,10 @@ Future<bool> _anyFileExists(List<File> files) async {
                     child: _homeButton(
                       context: context,
                       onPressed: running && !data.installing
-                          ? () {
-                              homeController.requestOpenNeroNetWebUi();
-                              widget.onNavigate?.call(1);
-                            }
+                          ? _openNeroNetLogin
                           : null,
-                      icon: const Icon(Icons.web),
-                      label: const Text('打开 WebUI'),
+                      icon: const Icon(Icons.login),
+                      label: const Text('登录画面'),
                     ),
                   ),
                 ],
@@ -1439,6 +1462,87 @@ Future<bool> _anyFileExists(List<File> files) async {
     } catch (e) {
       _showSnack('$e');
     }
+  }
+
+  Future<void> _openNeroNetLogin() async {
+    try {
+      await neroNet.startVnc();
+      homeController.requestOpenNeroNetVnc();
+      widget.onNavigate?.call(1);
+    } catch (e) {
+      _showSnack('打开 NeroNet 登录画面失败：$e');
+    }
+  }
+
+  Future<void> _showNeroNetTempPassword() async {
+    final password = await neroNet.readInitialPassword();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('NeroNet WebUI 临时密码'),
+        content: SelectableText(
+          password == null
+              ? '没有找到临时密码文件。\n\n'
+                  '首次登录并修改密码后，NeroNet 会删除该文件。\n'
+                  '文件位置：\n'
+                  '${NeroNetDefaults.initialPasswordFile}'
+              : '初始管理密码：\n\n$password\n\n'
+                  '首次登录后 NeroNet 会要求设置新密码，\n设置成功后此临时密码文件会被删除。',
+        ),
+        actions: [
+          if (password != null)
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: password));
+                if (mounted) _showSnack('已复制临时密码');
+              },
+              child: const Text('复制密码'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showAstrBotTempPassword() async {
+    final password = await homeController.revealAstrBotInitialPassword();
+    final username = homeController.initialAstrBotUsername ?? 'astrbot';
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('AstrBot 临时密码'),
+        content: SelectableText(
+          password == null
+              ? '未检测到初始密码。\n\n'
+                  'AstrBot 首次启动时会在控制台打印：\n'
+                  '  Initial username: …\n'
+                  '  Initial password: …\n'
+                  '可以在终端（AstrBot 控制台）里查看；\n'
+                  '如果已经改过密码，临时密码也不再可用。'
+              : '用户名：$username\n密码：$password\n\n'
+                  '首次登录后请在 AstrBot 里设置新密码。',
+        ),
+        actions: [
+          if (password != null)
+            TextButton(
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: password));
+                if (mounted) _showSnack('已复制临时密码');
+              },
+              child: const Text('复制密码'),
+            ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildOpenQQCard(BuildContext context) {
