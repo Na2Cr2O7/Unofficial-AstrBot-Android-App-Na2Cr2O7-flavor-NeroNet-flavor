@@ -1,14 +1,27 @@
 # Third-Party Notices
 
-本仓库的 App 本体与 OpenQQ 是**两个独立分发/运行的组件**。App 本体采用 BSD-3-Clause；OpenQQ 采用 AGPL-3.0。
+本仓库的 App 本体 、 NeroNet、 OpenQQ 是**三个独立分发/运行的组件**。App 本体采用 BSD-3-Clause；OpenQQ 采用 AGPL-3.0。
 
 ## 1. 本 App
 
 - 许可证：BSD-3-Clause
 - 全文：`LICENSES/BSD-3-Clause.txt`
 - 根目录 `LICENSE` 为 App 本体许可证
+- 
+## 2. NeroNet（独立组件，非开源）
 
-## 2. OpenQQ（独立组件）
+- 上游：https://github.com/RinkaSK/NeroNet
+- 本 App 是 NeroNet 的**非官方**二次发行：与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证
+- 版本：NeroNet 2.3.3（linux-arm64-with-node）
+- 许可证：NeroNet License（版本 2.2.2，适用于 2.2.2 及以后版本）——**不是开源许可证**，仅允许透明、学习和非商业自行部署
+- 全文：`LICENSES/NeroNet-LICENSE.txt`（English）、`LICENSES/NeroNet-LICENSE.zh-CN.md`（中文，以中文版为准）
+- 分发方式：App 不把 NeroNet 的源码或二进制打包进 APK；安装脚本在运行时从上游 release 下载
+- App 的修改 / 交互：
+  - 生成运行配置 `data/config/onebot_<uin>.json` 的 `wsClients`（AstrBot 反向 WebSocket 对接）
+  - 提供启动 / 停止 / 登录画面（noVNC）/ WebUI 临时密码查看入口
+  - 不修改 NeroNet 程序文件（2.3.3 已原生支持 PRoot，无需 JS 补丁）
+  - 
+## 3. OpenQQ（独立组件）
 
 - 上游：https://github.com/feijx3/OpenQQ
 - 版本：`v0.4.0`，commit `1f86aa3`
@@ -22,18 +35,7 @@
 - 对应源码：上游 `v0.4.0` / `1f86aa3` 源码，加上本仓库 `assets/openqq-install.sh` 中的构建步骤。若后续加入 OpenQQ 源码补丁，补丁本身也按 AGPL-3.0 提供。
 - AGPL §13：如果用户通过网络与修改后的 OpenQQ 交互，源码获取方式见上述上游地址与本仓库安装脚本。
 
-## 3. NeroNet（独立组件，非开源）
 
-- 上游：https://github.com/RinkaSK/NeroNet
-- 本 App 是 NeroNet 的**非官方**二次发行：与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证
-- 版本：NeroNet 2.3.3（linux-arm64-with-node）
-- 许可证：NeroNet License（版本 2.2.2，适用于 2.2.2 及以后版本）——**不是开源许可证**，仅允许透明、学习和非商业自行部署
-- 全文：`LICENSES/NeroNet-LICENSE.txt`（English）、`LICENSES/NeroNet-LICENSE.zh-CN.md`（中文，以中文版为准）
-- 分发方式：App 不把 NeroNet 的源码或二进制打包进 APK；安装脚本在运行时从上游 release 下载
-- App 的修改 / 交互：
-  - 生成运行配置 `data/config/onebot_<uin>.json` 的 `wsClients`（AstrBot 反向 WebSocket 对接）
-  - 提供启动 / 停止 / 登录画面（noVNC）/ WebUI 临时密码查看入口
-  - 不修改 NeroNet 程序文件（2.3.3 已原生支持 PRoot，无需 JS 补丁）
 
 ## 4. AstrBot
 
@@ -60,7 +62,4 @@
 
 ## 8. 合规说明
 
-- 不要删除 OpenQQ 的 LICENSE、版权声明和源码获取入口
-- 不要给 OpenQQ 增加额外限制
-- 如果未来把 OpenQQ 源码/二进制直接打进 APK，必须同时提供完整对应源码，并重新评估整体分发方式
 - 本文件不是法律意见；正式商业发布前建议由律师复核
