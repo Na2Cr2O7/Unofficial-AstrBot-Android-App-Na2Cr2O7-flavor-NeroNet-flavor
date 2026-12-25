@@ -1086,7 +1086,7 @@ class _SettingsPageState extends State<SettingsPage> {
         ListTile(
           leading: const Icon(Icons.description_outlined),
           title: const Text('开源许可'),
-          subtitle: const Text('BSD-3-Clause / OpenQQ AGPL-3.0'),
+          subtitle: const Text('BSD-3-Clause / OpenQQ AGPL-3.0 / NeroNet License'),
           onTap: () => Get.to(() => const OpenSourceLicensesPage()),
         ),
         ValueListenableBuilder<int>(
