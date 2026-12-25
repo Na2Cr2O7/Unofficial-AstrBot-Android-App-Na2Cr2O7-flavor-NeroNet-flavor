@@ -11,6 +11,11 @@ NERONET_DIR="${NERONET_DIR:-/root/${NERONET_PKG}}"
 NERONET_STATE_DIR="${NERONET_STATE_DIR:-/root/.neronet-android}"
 NERONET_MARKER="${NERONET_STATE_DIR}/installed.json"
 NERONET_URL="${NERONET_URL:-https://github.com/RinkaSK/NeroNet/releases/download/v${NERONET_VERSION}/${NERONET_PKG}.tar.gz}"
+# LinuxQQ：NeroNet 运行必需的 QQ 客户端（与 OpenQQ 安装脚本同一固定版本）。
+# 只装 NeroNet（不装 OpenQQ）时也必须把 QQ 装上，否则 NeroNet 等不到 QQ 登录。
+QQ_VERSION="${QQ_VERSION:-3.2.35-54395}"
+QQ_DEB_NAME="${QQ_DEB_NAME:-QQ_3.2.35_261103_arm64_01.deb}"
+QQ_DEB_URL="${QQ_DEB_URL:-https://qqdl.gtimg.cn/qqfile/QQNTV2/9.9.37/release/816b3c79/${QQ_DEB_NAME}}"
 NERONET_FORCE_REINSTALL="${NERONET_FORCE_REINSTALL:-0}"
 TMPDIR="${TMPDIR:-/tmp}"
 export TMPDIR
@@ -89,6 +94,103 @@ ensure_deps() {
     apt_install "${missing[@]}" || fail "apt 安装依赖失败: ${missing[*]}"
   fi
 }
+
+linuxqq_ready() {
+  local version
+  version="$(dpkg-query -W -f='${Version}' linuxqq 2>/dev/null || true)"
+  [ "$version" = "$QQ_VERSION" ]
+}
+
+validate_linuxqq_deb() {
+  local file="$1" arch package
+  [ -s "$file" ] || return 1
+  dpkg-deb --info "$file" >/dev/null 2>&1 || return 1
+  arch="$(dpkg-deb -f "$file" Architecture 2>/dev/null)"
+  package="$(dpkg-deb -f "$file" Package 2>/dev/null)"
+  version="$(dpkg-deb -f "$file" Version 2>/dev/null)"
+  case "$arch" in arm64|aarch64) ;; *) return 1 ;; esac
+  [ "$package" = "linuxqq" ] || return 1
+  [ "$version" = "$QQ_VERSION" ]
+}
+
+get_linuxqq_signed_url() {
+  local bare_url="$1"
+  local api_url="https://im.qq.com/http2rpc/gotrpc/noauth/trpc.qqntv2.urlsign.UrlSign/GetSign"
+  local response_file="$TMPDIR/linuxqq-sign.json"
+  local normalized_file="$TMPDIR/linuxqq-sign-normalized.json"
+  local payload
+  LINUXQQ_SIGNED_URL=""
+  payload="$(printf '{"url":"%s"}' "$bare_url")"
+  log "Requesting a signed LinuxQQ download URL"
+  curl -fL --connect-timeout 15 --max-time 30 \
+    -A 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 Chrome/124 Safari/537.36' \
+    -e 'https://im.qq.com/' \
+    -H 'Accept: application/json, text/plain, */*' \
+    -H 'Content-Type: application/json' \
+    -H 'x-oidb: {"uint32_command":"0x9b8e","uint32_service_type":1}' \
+    --data "$payload" "$api_url" -o "$response_file" || return 1
+  sed 's#\\/#/#g; s#\\u0026#\&#g; s#\\u003d#=#g' "$response_file" > "$normalized_file"
+  LINUXQQ_SIGNED_URL="$(grep -Eo '"url"[[:space:]]*:[[:space:]]*"[^"]+"' "$normalized_file" |
+    head -n 1 | sed -E 's/^"url"[[:space:]]*:[[:space:]]*"//; s/"$//')"
+  case "$LINUXQQ_SIGNED_URL" in
+    https://*.deb|https://*.deb\?*) return 0 ;;
+    *) LINUXQQ_SIGNED_URL=""; return 1 ;;
+  esac
+}
+
+download_linuxqq() {
+  local dest="$1"
+  local part="${dest}.part"
+  local candidate
+  for candidate in \
+    "${ASTRBOT_LINUXQQ_FILE:-}" \
+    "/root/${QQ_DEB_NAME}" \
+    "/sdcard/Download/${QQ_DEB_NAME}" \
+    "/storage/emulated/0/Download/${QQ_DEB_NAME}"; do
+    [ -n "$candidate" ] && [ -f "$candidate" ] || continue
+    if validate_linuxqq_deb "$candidate"; then
+      log "Using local LinuxQQ package: $candidate"
+      cp -f "$candidate" "$dest"
+      return 0
+    fi
+  done
+
+  rm -f "$part"
+  if ! curl_file "$QQ_DEB_URL" "$part"; then
+    log "Direct LinuxQQ URL failed; trying signed URL"
+    get_linuxqq_signed_url "$QQ_DEB_URL" || return 1
+    curl_file "$LINUXQQ_SIGNED_URL" "$part" || return 1
+  fi
+  validate_linuxqq_deb "$part" || { rm -f "$part"; return 1; }
+  mv -f "$part" "$dest"
+}
+
+ensure_linuxqq() {
+  if linuxqq_ready; then
+    log "LinuxQQ ${QQ_VERSION} already installed"
+    return 0
+  fi
+  local deb="/root/${QQ_DEB_NAME}"
+  if ! validate_linuxqq_deb "$deb"; then
+    rm -f "$deb"
+    download_linuxqq "$deb" || fail 'could not download the pinned LinuxQQ package'
+  fi
+  validate_linuxqq_deb "$deb" || fail 'LinuxQQ package validation failed'
+  log "Installing LinuxQQ ${QQ_VERSION}"
+  local sound_package
+  if apt-cache show libasound2t64 >/dev/null 2>&1; then
+    sound_package=libasound2t64
+  else
+    sound_package=libasound2
+  fi
+  apt_install libnss3 libgbm1 libnspr4 "$sound_package"
+  apt-get install -y --allow-downgrades "$deb" || {
+    apt-get -f install -y
+    apt-get install -y --allow-downgrades "$deb"
+  }
+  linuxqq_ready || fail 'LinuxQQ installation did not reach the pinned version'
+}
+
 
 install_neronet() {
   # Stop an existing NeroNet before replacing its directory (QQ keeps running).
@@ -176,14 +278,16 @@ PY
 
 main() {
   log "NeroNet ${NERONET_VERSION}（ARM64 + 内置 Node）"
+  ensure_deps
+  # QQ 是 NeroNet 的运行必需依赖：装 NeroNet 时一起确保 LinuxQQ 已安装。
+  # （已在 is_installed 分支之前调用，所以重装 NeroNet 也会补装缺失的 QQ。）
+  ensure_linuxqq
   if [ "$NERONET_FORCE_REINSTALL" != 1 ] && is_installed; then
     log "NeroNet ${NERONET_VERSION} 已安装"
-    ensure_deps
     printf '__NERONET_ALREADY_INSTALLED__\n'
     printf '__NERONET_INSTALL_DONE__\n'
     return 0
   fi
-  ensure_deps
   install_neronet
   printf '__NERONET_INSTALL_DONE__\n'
 }

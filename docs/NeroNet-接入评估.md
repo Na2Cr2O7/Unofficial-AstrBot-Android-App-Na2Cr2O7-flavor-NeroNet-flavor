@@ -647,3 +647,13 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
 - **aria2**：`neronet-install.sh` 下载 48MB 发行包时优先 `aria2c -x8 -s8 -k1M --lowest-speed-limit=80K`，
   未安装则 `apt` 装 `aria2`；不可用退回 curl。`aria2` 失败会落到下一个镜像。
 - **文案**：「更新频繁，建议定期重装」从 OpenQQ 环境步骤描述移到 NeroNet 步骤描述。
+
+## 17. APK 38：NeroNet 安装脚本同时确保 LinuxQQ 已安装
+
+- 之前只有 `openqq-install.sh` 会装 LinuxQQ；单独安装 NeroNet（清空数据后不走 OpenQQ）时容器里没有 QQ，NeroNet 等不到 QQ。
+- `neronet-install.sh` 现在加入与 OpenQQ 相同的 LinuxQQ 安装逻辑（固定版本 3.2.35-54395 / `QQ_3.2.35_261103_arm64_01.deb`，
+  `dpkg-deb` 校验 arch/package/version、直连失败走 `im.qq.com` 签名 URL、本地 deb 候选，
+  apt 补 `libnss3 libgbm1 libnspr4 libasound2t64`，`apt-get install --allow-downgrades`）。
+- `ensure_linuxqq` 在 `is_installed` 分支**之前**调用：已装 NeroNet 但缺 QQ 的情况下，点「重装 NeroNet」也会补装 QQ
+  （脚本仍会打印 `__NERONET_ALREADY_INSTALLED__` + `__NERONET_INSTALL_DONE__`）。
+- 环境管理 NeroNet 步骤描述改为「下载并安装 NeroNet 与 LinuxQQ（PRoot 实验支持，需要 QQ 已登录；更新频繁，建议定期重装）」。

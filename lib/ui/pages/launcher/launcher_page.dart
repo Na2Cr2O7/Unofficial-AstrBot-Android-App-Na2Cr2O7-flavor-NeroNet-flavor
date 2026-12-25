@@ -2998,7 +2998,7 @@ Future<bool> _anyFileExists(List<File> files) async {
       _EnvStep(
         'neronet',
         'NeroNet',
-        '下载并安装 NeroNet（PRoot 实验支持，需要 QQ 已登录；更新频繁，建议定期重装）',
+        '下载并安装 NeroNet 与 LinuxQQ（PRoot 实验支持，需要 QQ 已登录；更新频繁，建议定期重装）',
         const Icon(Icons.hub_outlined),
         reinstallDescription: '将重新下载 NeroNet 并替换程序文件，保留 data（登录态/配置/OneBot 令牌）。是否继续？',
       ),
