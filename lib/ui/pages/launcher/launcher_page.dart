@@ -2991,14 +2991,14 @@ Future<bool> _anyFileExists(List<File> files) async {
       _EnvStep(
         'openqq',
         'OpenQQ',
-        '安装 QQ / Node / OpenQQ 与登录画面（更新频繁，建议定期重装）',
+        '安装 QQ / Node / OpenQQ 与登录画面',
         const Icon(Icons.qr_code_2),
         reinstallDescription: '将重新检查 OpenQQ、QQ 和 Node，保留登录态与 Bot 数据。是否继续？',
       ),
       _EnvStep(
         'neronet',
         'NeroNet',
-        '下载并安装 NeroNet（PRoot 实验支持，需要 QQ 已登录）',
+        '下载并安装 NeroNet（PRoot 实验支持，需要 QQ 已登录；更新频繁，建议定期重装）',
         const Icon(Icons.hub_outlined),
         reinstallDescription: '将重新下载 NeroNet 并替换程序文件，保留 data（登录态/配置/OneBot 令牌）。是否继续？',
       ),

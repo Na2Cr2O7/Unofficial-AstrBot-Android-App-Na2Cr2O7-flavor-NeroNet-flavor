@@ -60,6 +60,8 @@ flutter:
     - assets/
     - LICENSES/AGPL-3.0.txt
     - LICENSES/BSD-3-Clause.txt
+    - LICENSES/NeroNet-LICENSE.txt
+    - LICENSES/NeroNet-LICENSE.zh-CN.md
 
 flutter_intl:
   enabled: true

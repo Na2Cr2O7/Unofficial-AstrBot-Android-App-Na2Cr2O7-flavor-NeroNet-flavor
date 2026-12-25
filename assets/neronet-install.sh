@@ -34,6 +34,28 @@ curl_file() {
     -A 'neronet-android-installer' "$url" -o "$out"
 }
 
+# aria2c 多连接下载（比单连接 curl/wget 快）；不可用时退回 curl。
+aria2_file() {
+  local url="$1" out="$2" dir base
+  dir="$(dirname "$out")"
+  base="$(basename "$out")"
+  aria2c --allow-overwrite=true --auto-file-renaming=false \
+    --dir="$dir" --out="$base" \
+    -x 8 -s 8 -k 1M --max-tries=1 --connect-timeout=15 --timeout=20 \
+    --lowest-speed-limit=80K --summary-interval=0 --console-log-level=warn \
+    --user-agent='neronet-android-installer' "$url"
+}
+
+# 统一的文件下载入口：优先 aria2c，其次 curl。
+download_file() {
+  local url="$1" out="$2"
+  if command -v aria2c >/dev/null 2>&1; then
+    aria2_file "$url" "$out"
+  else
+    curl_file "$url" "$out"
+  fi
+}
+
 apt_install() {
   export DEBIAN_FRONTEND=noninteractive
   apt-get -o Acquire::ForceIPv4=true update || true
@@ -55,6 +77,7 @@ ensure_deps() {
   command -v convert >/dev/null 2>&1 || missing+=(imagemagick)
   command -v zbarimg >/dev/null 2>&1 || missing+=(zbar-tools)
   command -v qrencode >/dev/null 2>&1 || missing+=(qrencode)
+  command -v aria2c >/dev/null 2>&1 || missing+=(aria2)
   if [ ! -e /usr/lib/aarch64-linux-gnu/libasound.so.2 ]; then
     missing+=(libasound2t64)
   fi
@@ -91,7 +114,13 @@ install_neronet() {
     url="${base%/}/$direct"
     log "下载 NeroNet ${NERONET_VERSION}（镜像: ${base}）"
     rm -f "$tarball"
-    if curl -fL --retry 1 --connect-timeout 15 --max-time 1200 \
+    if command -v aria2c >/dev/null 2>&1; then
+      aria2_file "$url" "$tarball" 2>/dev/null || true
+      if tar -tzf "$tarball" >/dev/null 2>&1; then
+        got=1
+        break
+      fi
+    elif curl -fL --retry 1 --connect-timeout 15 --max-time 1200 \
          --speed-time 15 --speed-limit 80000 \
          -A 'neronet-android-installer' "$url" -o "$tarball" 2>/dev/null &&
        tar -tzf "$tarball" >/dev/null 2>&1; then
@@ -102,7 +131,7 @@ install_neronet() {
   if [ "$got" != 1 ]; then
     log "镜像都失败，尝试 GitHub 直连"
     rm -f "$tarball"
-    curl_file "$direct" "$tarball" && tar -tzf "$tarball" >/dev/null 2>&1 || fail "NeroNet 安装包下载失败"
+    download_file "$direct" "$tarball" && tar -tzf "$tarball" >/dev/null 2>&1 || fail "NeroNet 安装包下载失败"
   fi
   log "NeroNet 安装包下载完成: $(du -h "$tarball" | cut -f1)"
 

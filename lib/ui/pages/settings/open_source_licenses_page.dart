@@ -8,6 +8,8 @@ class OpenSourceLicensesPage extends StatelessWidget {
     final results = await Future.wait([
       rootBundle.loadString('LICENSES/BSD-3-Clause.txt'),
       rootBundle.loadString('LICENSES/AGPL-3.0.txt'),
+      rootBundle.loadString('LICENSES/NeroNet-LICENSE.zh-CN.md'),
+      rootBundle.loadString('LICENSES/NeroNet-LICENSE.txt'),
     ]);
     return results;
   }
@@ -27,6 +29,8 @@ class OpenSourceLicensesPage extends StatelessWidget {
           }
           final bsd = snapshot.data![0];
           final agpl = snapshot.data![1];
+          final neronetZh = snapshot.data![2];
+          final neronetEn = snapshot.data![3];
           final textStyle = Theme.of(context).textTheme.bodySmall;
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
@@ -56,6 +60,22 @@ class OpenSourceLicensesPage extends StatelessWidget {
                   '可按上游地址获取对应源码；本仓库安装脚本也公开可用。',
                 ),
                 const SizedBox(height: 16),
+                Text(
+                  'NeroNet（独立组件，非开源）',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  '许可证：NeroNet License（版本 2.2.2，适用于 2.2.2 及以后版本）\n'
+                  '上游：https://github.com/RinkaSK/NeroNet\n'
+                  '版本：2.3.3（linux-arm64-with-node）\n\n'
+                  '该许可不是开源许可证：公开源码与发行包仅用于透明、学习和非商业自行部署。'
+                  'App 不把 NeroNet 打包进 APK，安装时由脚本从上游 release 获取。'
+                  'App 会生成运行配置 data/config/onebot_<uin>.json 的 wsClients（对接 AstrBot），'
+                  '并提供启动/停止/登录画面(noVNC)/临时密码入口，不修改 NeroNet 程序文件。\n\n'
+                  '许可证有中英两个版本、内容一致；如有差异以中文版为准。',
+                ),
+                const SizedBox(height: 16),
                 const Text(
                   '其他组件：AstrBot、NapCatQQ（旧版兼容，入口已隐藏）、'
                   'Code LFA 等，许可证以各上游仓库为准；'
@@ -75,6 +95,20 @@ class OpenSourceLicensesPage extends StatelessWidget {
                 ),
                 const Divider(),
                 SelectableText(agpl, style: textStyle),
+                const SizedBox(height: 24),
+                Text(
+                  'NeroNet License 全文（中文，以中文版为准）',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const Divider(),
+                SelectableText(neronetZh, style: textStyle),
+                const SizedBox(height: 24),
+                Text(
+                  'NeroNet License 全文（English）',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const Divider(),
+                SelectableText(neronetEn, style: textStyle),
               ],
             ),
           );

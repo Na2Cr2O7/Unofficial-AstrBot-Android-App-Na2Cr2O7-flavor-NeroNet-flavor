@@ -637,3 +637,13 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
 - 安装 → 启动 AstrBot（6185=200）→ 启动 NeroNet（5099=200）→ 点「登录画面」→ 2 秒后 6081 HTTP 200，
   WebUI 的「NeroNet 登录」标签加载出 noVNC 画面。
 - 重装 APK 后 QQ 会回到登录窗（会话过期）→ 在「NeroNet 登录」标签里点登录 / 扫码即可。
+
+## 16. APK 34：许可页加 NeroNet、图标换新、aria2 下载、文案调整
+
+- **许可**：`LICENSES/NeroNet-LICENSE.txt`（English）/ `LICENSES/NeroNet-LICENSE.zh-CN.md`（中文，以中文版为准，来自 2.3.3 发行包，
+  文件哈希与本地一致）。许可页新增「NeroNet（独立组件，非开源）」段落并展示两份全文；`THIRD_PARTY_NOTICES.md` 新增第 3 节并重排。
+  NeroNet License v2.2.2 **不是开源许可**：仅允许透明、学习和非商业自行部署。
+- **图标**：按用户更新的 `newLogo.png` 重新生成全部 mipmap（含 round，Pillow 脚本生成）。
+- **aria2**：`neronet-install.sh` 下载 48MB 发行包时优先 `aria2c -x8 -s8 -k1M --lowest-speed-limit=80K`，
+  未安装则 `apt` 装 `aria2`；不可用退回 curl。`aria2` 失败会落到下一个镜像。
+- **文案**：「更新频繁，建议定期重装」从 OpenQQ 环境步骤描述移到 NeroNet 步骤描述。
