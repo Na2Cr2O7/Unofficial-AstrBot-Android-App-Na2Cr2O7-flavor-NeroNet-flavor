@@ -13,6 +13,10 @@ CURRENT_DIR="$STATE_DIR/current"
 CURRENT_SCRIPT="$CURRENT_DIR/astrbot-startup.sh"
 PUBLIC_KEY_FILE="$STATE_DIR/installer-public.pem"
 RESOLVED_GITHUB_PROXY=""
+# uv 0.14+ 默认用内容寻址缓存（.l2s 符号链接），在 Android/PRoot 下 linkat 会 EPERM/ENOENT，
+# 导致 aiocqhttp 构建时 "failed to copy file ... .l2s.xxx No such file or directory"。
+# 固定用 0.13.x（未被该改动影响的最后一个系列）。
+UV_PIN_VERSION="${ASTRBOT_UV_VERSION:-0.13.5}"
 
 log() { printf '[AstrBot Installer] %s\n' "$*"; }
 fail() { printf '[AstrBot Installer] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -326,10 +330,91 @@ EOF
 #             签名安装器随后会跳过慢速的 git clone 与依赖解析
 # 设置 ASTRBOT_SKIP_FAST_INSTALLERS=1 可关闭。
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# uv 版本固定：0.14.0 起缓存改为内容寻址（文件以 .l2s.* 符号链接保存），
+# 在 PRoot 下复制/硬链接这些条目会失败（No such file or directory / EPERM），
+# 典型报错：Failed to download and build aiocqhttp==1.4.4 -> failed to copy file
+#   from .../archive-v0/.../.l2s._imp.py0001: No such file or directory。
+# 这里负责在安装前把过新的 uv 换回 UV_PIN_VERSION，并使用独立的缓存目录。
+# ---------------------------------------------------------------------------
+uv_version_of() {
+  "$HOME/.local/bin/uv" --version 2>/dev/null | awk '{print $2}' || true
+}
+
+uv_needs_downgrade() {
+  local v="$1" major minor
+  [ -n "$v" ] || return 1
+  major="${v%%.*}"
+  minor="${v#*.}"
+  minor="${minor%%.*}"
+  case "$major" in ''|*[!0-9]*) return 1 ;; esac
+  case "$minor" in ''|*[!0-9]*) return 1 ;; esac
+  if [ "$major" -gt 0 ]; then return 0; fi
+  if [ "$minor" -ge 14 ]; then return 0; fi
+  return 1
+}
+
+install_pinned_uv() {
+  local arch asset url tmp
+  case "$(uname -m)" in
+    aarch64|arm64) arch="aarch64" ;;
+    x86_64|amd64) arch="x86_64" ;;
+    *) log "uv pin: unsupported architecture $(uname -m)"; return 1 ;;
+  esac
+  case "${ASTRBOT_GITHUB_PROXY:-auto}" in
+    auto|'') resolve_github_proxy ;;
+    https://*|http://*) RESOLVED_GITHUB_PROXY="${ASTRBOT_GITHUB_PROXY%/}" ;;
+    direct) RESOLVED_GITHUB_PROXY="" ;;
+  esac
+  asset="uv-${arch}-unknown-linux-gnu.tar.gz"
+  url="https://github.com/astral-sh/uv/releases/download/${UV_PIN_VERSION}/${asset}"
+  if [ -n "${RESOLVED_GITHUB_PROXY:-}" ]; then
+    url="${RESOLVED_GITHUB_PROXY%/}/$url"
+  fi
+  tmp="$(mktemp -d)"
+  log "Downloading pinned uv ${UV_PIN_VERSION}: ${url}"
+  if curl -fL --retry 2 --connect-timeout 20 --max-time 600 "$url" -o "$tmp/uv.tgz" &&
+     tar -xzf "$tmp/uv.tgz" -C "$tmp" --strip-components 1 &&
+     [ -s "$tmp/uv" ]; then
+    mkdir -p "$HOME/.local/bin"
+    cp -f "$tmp/uv" "$HOME/.local/bin/uv"
+    [ -s "$tmp/uvx" ] && cp -f "$tmp/uvx" "$HOME/.local/bin/uvx"
+    chmod +x "$HOME/.local/bin/uv" "$HOME/.local/bin/uvx" 2>/dev/null || true
+    rm -rf "$tmp"
+    log "Pinned uv: $("$HOME/.local/bin/uv" --version 2>/dev/null || echo unknown)"
+    return 0
+  fi
+  rm -rf "$tmp"
+  log 'uv pin: download or extract failed'
+  return 1
+}
+
+ensure_uv_compatible() {
+  local v
+  v="$(uv_version_of)"
+  if [ -n "$v" ] && uv_needs_downgrade "$v"; then
+    log "uv ${v} uses the new .l2s cache layout which breaks under PRoot; pinning uv ${UV_PIN_VERSION}"
+    if install_pinned_uv; then
+      export UV_CACHE_DIR="$HOME/.cache/uv-${UV_PIN_VERSION}"
+    fi
+  fi
+  # 统一的缓存目录：避免误读 0.14 留下的内容寻址缓存
+  if [ -z "${UV_CACHE_DIR:-}" ]; then
+    export UV_CACHE_DIR="$HOME/.cache/uv-${UV_PIN_VERSION}"
+  fi
+  return 0
+}
+
 fast_uv() {
   [ "${ASTRBOT_SKIP_FAST_INSTALLERS:-0}" = "1" ] && return 0
   [ -x "$HOME/.local/bin/uv" ] && return 0
   command -v curl >/dev/null 2>&1 || return 0
+  # 先装固定版本（官方 install.sh 现在装的是 0.14+，在 PRoot 下无法 uv sync）
+  if install_pinned_uv; then
+    grep -q '\.local/bin' "$HOME/.bashrc" 2>/dev/null || echo 'export PATH=$HOME/.local/bin:$PATH' >> "$HOME/.bashrc"
+    log 'Fast path: pinned uv installed.'
+    return 0
+  fi
   log 'Fast path: installing uv via https://astral.sh/uv/install.sh'
   if timeout 600 sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh' >>"$HOME/uv-official-install.log" 2>&1 &&
      [ -x "$HOME/.local/bin/uv" ]; then
@@ -418,7 +503,9 @@ main() {
       require_installer
       fast_step=""
       if [ "${1:-}" = "--step" ]; then fast_step="${2:-}"; fi
+      ensure_uv_compatible
       fast_prepare "$fast_step"
+      ensure_uv_compatible
       exec "$CURRENT_SCRIPT" "$@"
       ;;
     --help|-h|help) usage ;;

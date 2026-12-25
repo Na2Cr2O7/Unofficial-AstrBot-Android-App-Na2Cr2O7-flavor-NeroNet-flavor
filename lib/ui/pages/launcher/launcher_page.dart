@@ -1276,10 +1276,7 @@ Future<bool> _anyFileExists(List<File> files) async {
               Expanded(
                 child: _homeButton(
                   context: context,
-                  onPressed: () {
-                    homeController.requestOpenAstrBotWebUi();
-                    widget.onNavigate?.call(1);
-                  },
+                  onPressed: _openAstrBotWebUi,
                   icon: const Icon(Icons.language),
                   label: const Text('打开 WebUI'),
                 ),
@@ -1334,9 +1331,8 @@ Future<bool> _anyFileExists(List<File> files) async {
                         case 'refresh':
                           await neroNet.refreshInstalled();
                           break;
-                        case 'openWebUi':
-                          homeController.requestOpenNeroNetWebUi();
-                          widget.onNavigate?.call(1);
+                        case 'loginScreen':
+                          await _openNeroNetLogin();
                           break;
                         case 'copyWebUi':
                           await Clipboard.setData(
@@ -1357,8 +1353,8 @@ Future<bool> _anyFileExists(List<File> files) async {
                         child: Text('刷新状态'),
                       ),
                       const PopupMenuItem(
-                        value: 'openWebUi',
-                        child: Text('打开 NeroNet WebUI'),
+                        value: 'loginScreen',
+                        child: Text('登录画面'),
                       ),
                       const PopupMenuItem(
                         value: 'copyWebUi',
@@ -1409,10 +1405,10 @@ Future<bool> _anyFileExists(List<File> files) async {
                     child: _homeButton(
                       context: context,
                       onPressed: running && !data.installing
-                          ? _openNeroNetLogin
+                          ? _openNeroNetWebUi
                           : null,
-                      icon: const Icon(Icons.login),
-                      label: const Text('登录画面'),
+                      icon: const Icon(Icons.web),
+                      label: const Text('打开 WebUI'),
                     ),
                   ),
                 ],
@@ -1462,6 +1458,29 @@ Future<bool> _anyFileExists(List<File> files) async {
     } catch (e) {
       _showSnack('$e');
     }
+  }
+
+  Future<void> _openNeroNetWebUi() async {
+    // 安装/重装后初次打开 WebUI：有临时密码就先弹出来（改过密码后文件已被删除，直接打开）。
+    final password = await neroNet.readInitialPassword();
+    if (!mounted) return;
+    if (password != null) {
+      await _showNeroNetTempPassword();
+    }
+    if (!mounted) return;
+    homeController.requestOpenNeroNetWebUi();
+    widget.onNavigate?.call(1);
+  }
+
+  Future<void> _openAstrBotWebUi() async {
+    final password = homeController.initialAstrBotPassword;
+    if (password != null &&
+        !homeController.initialPasswordAssistanceCompleted.value) {
+      await _showAstrBotTempPassword();
+    }
+    if (!mounted) return;
+    homeController.requestOpenAstrBotWebUi();
+    widget.onNavigate?.call(1);
   }
 
   Future<void> _openNeroNetLogin() async {

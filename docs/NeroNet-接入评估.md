@@ -665,3 +665,27 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
   - 顶部「非官方声明」：对 NeroNet 的二次打包属非官方、与 RinkaSK 项目组无关、未获认可或安全保证；非商业；不捆绑 QQ 安装包；
   - 第三方组件补 NeroNet（默认适配器，非开源许可）、LinuxQQ（腾讯官方渠道下载）、下载源说明；
   - 前台服务/WebView/权限/网络请求/数据清单等表述从「OpenQQ」改为「NeroNet / OpenQQ」。
+
+## 19. APK 40：NeroNet 按钮/自动显示密码；uv 0.14 在 PRoot 下失效的修复
+
+### 19.1 NeroNet 卡片按钮交换
+- 卡片第二按钮由「登录画面」改为「**打开 WebUI**」（点击会走下面的自动显示密码流程）；「登录画面」移到 ⋯ 菜单。
+- WebUI 标签栏顺序：`NeroNet`（5099）在前，`NeroNet 登录`（noVNC 6081）在后。
+
+### 19.2 打开 WebUI 自动显示临时密码
+- `_openNeroNetWebUi()`：`readInitialPassword()` 有值（`webui-initial-password.txt` 还在）→ 先弹「NeroNet WebUI 临时密码」对话框（可复制），关闭后再切到 WebUI 标签；改过密码后文件不存在 → 直接打开。
+- `_openAstrBotWebUi()`：`initialAstrBotPassword` 存在且尚未完成首次登录 → 先弹「AstrBot 临时密码」对话框。
+
+### 19.3 AstrBot 装不上：uv 0.14.0 的 `.l2s` 缓存与 PRoot 不兼容
+- 现象：`uv sync` 在构建 `aiocqhttp==1.4.4`（sdist）时报
+  `Failed to copy to .../builds-v0/.tmpXXXX/lib/python3.12/site-packages/_distutils_hack/.l2s.__init__.py0001`
+  → `failed to copy file from .../archive-v0/.../.l2s.__init__.py0001 ... No such file or directory (os error 2)`。
+- 原因：uv **0.14.0（2026-12-17 发布）** 把缓存改为内容寻址，缓存文件变成 `.l2s.*` 符号链接布局；在 Android/PRoot 下
+  `linkat` 或 `copy` 这些条目失败（上游同类报告：OpenMinis#7、hermes-agent#157180）。换 UV_CACHE_DIR 也一样失败，
+  `rm -rf ~/.cache/uv` 还会在这些条目上报 `Operation not permitted`。重装 AstrBot 不会降级 uv，所以无效。
+- 修复（`assets/astrbot-installer-bootstrap.sh`）：
+  - 新增 `UV_PIN_VERSION=0.13.5`（可用 `ASTRBOT_UV_VERSION` 覆盖）。
+  - `fast_uv` 先下载 GitHub release 的 `uv-aarch64-unknown-linux-gnu.tar.gz`（走已配置/自动的 GitHub 代理）解压到 `~/.local/bin`；失败才退回官方 install.sh。
+  - `--run` 时调用 `ensure_uv_compatible`：发现 `uv --version` ≥ 0.14 → 下载 0.13.5 覆盖并 `UV_CACHE_DIR=$HOME/.cache/uv-0.13.5`（统一避开 0.14 的缓存布局）。下载失败不会阻断。
+- 设备实测：`uv --version` = 0.14.0；`/root/.cache/uv/files-v0/**` 全是指向已删除 `.tmp5W6Rb7/...` 的悬空链接；`rm -rf` 报 EPERM。
+  手动 `curl -LsSf https://astral.sh/uv/0.13.5/install.sh | sh` 在本机网络下卡住；改用 GitHub 镜像下载 tarball 可下（15.1MB，约 200KB/s）。
