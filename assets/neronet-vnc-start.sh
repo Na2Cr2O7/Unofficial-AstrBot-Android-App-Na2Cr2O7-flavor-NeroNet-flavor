@@ -13,7 +13,13 @@ XAUTH="$NERONET_DIR/data/xvfb.auth"
 
 log() { printf '[neronet-vnc] %s\n' "$*"; }
 
-if [ ! -S "/tmp/.X11-unix/X${NERONET_DISPLAY}" ]; then
+# PRoot 下 /tmp/.X11-unix 的 socket 文件在另外的 proot 会话里不可见（X 走 abstract socket），
+# 所以用进程判断 Xvfb；刚点完「启动 NeroNet」时 Xvfb 可能还没起来，等它最多 40 秒。
+for _ in $(seq 1 40); do
+  pgrep -f "Xvfb :${NERONET_DISPLAY}" >/dev/null 2>&1 && break
+  sleep 1
+done
+if ! pgrep -f "Xvfb :${NERONET_DISPLAY}" >/dev/null 2>&1; then
   echo "NeroNet 的虚拟显示 :${NERONET_DISPLAY} 未运行，请先启动 NeroNet" >&2
   exit 1
 fi

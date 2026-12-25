@@ -598,3 +598,42 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
 - AstrBot：`13:53:10.924 [aiocqhttp…] aiocqhttp(OneBot v11) 适配器已连接。`
 - 发消息测试：`send_private_msg` → `3794665782`，`message_id: 1109051285`（仅授权目标）
 - WebUI 5099、OneBot WS 3001 正常
+
+## 15. App 内改进：临时密码、登录画面（noVNC）、切换框架清理（APK 32 / 33）
+
+### 15.1 临时密码显示
+
+- **NeroNet**：卡片「⋯ → 显示 WebUI 临时密码」→ 读 `data/webui-initial-password.txt`；
+  弹窗里可「复制密码」。首次登录并改密后该文件被 NeroNet 删除，此时提示文件不存在并给出路径。
+- **AstrBot**：卡片「⋯ → 显示初始密码」→ 用已有的控制台抓取（`Initial username:` / `Initial password:`），
+  抓不到时提示到终端（AstrBot 控制台）查看。
+- 背景：系统 WebView 81 太旧，AstrBot/NeroNet 的配置页面在 App 内打不开 → 用户改用系统浏览器，需要能看到密码。
+
+### 15.2 NeroNet 登录画面（noVNC）
+
+- 新增 `assets/neronet-vnc-start.sh` / `neronet-vnc-stop.sh`：
+  - Xvfb `:90` → `x11vnc -rfbport 5901` → `websockify --web=/usr/share/novnc 6081`
+  - noVNC 地址：`http://127.0.0.1:6081/vnc.html?autoconnect=true`
+- NeroNet 卡片第二按钮改为「登录画面」（原「打开 WebUI」移到 ⋯ 菜单里），
+  点了之后切到 WebUI 标签栏的 **「NeroNet 登录」** 标签；WebUI 标签栏同时保留 **「NeroNet」**（5099）标签。
+- 两个坑（已修）：
+  1. `data/xvfb.auth` 缺 `:90` 条目 → x11vnc 报 `Authorization required`；
+     脚本用已有 cookie 自动 `xauth add localhost/unix:90`。
+  2. 判断 Xvfb 不能用 `[ -S /tmp/.X11-unix/X90 ]`：PRoot 下各 proot 会话的 `/tmp` 视图不同、
+     X 走 abstract socket，socket 文件在命令标签里看不到 → 改用 `pgrep -f "Xvfb :90"`，
+     并等最多 40 秒（start 在 5099 一开就返回，此时 Xvfb 可能还没起来）。
+
+### 15.3 切换框架清理残留注入
+
+- OpenQQ 用 `openqq-bootstrap.so`，NeroNet 用 `neronet_live_binding.so`；切换时旧 QQ 不退出会带着旧注入。
+- 启动 NeroNet（`neronet-start.sh` + `NeroNetController._stopOtherFramework`）：
+  先停 OpenQQ（Dart 侧 `openQQ.stop()` 并等它停完），脚本再 `pkill node src/main.mjs`、`pkill /opt/QQ/qq`、`pkill Xvfb :1`。
+- 启动 OpenQQ（`openqq-start.sh` + `OpenQQController.start`）：先停 NeroNet（`neroNet.stop()` 等它停完），
+  脚本再 `pkill supervisor`、`pkill /opt/QQ/qq`、`pkill Xvfb :90`。
+- `neronet-stop.sh` 现在同时结束 QQ 与 Xvfb :90（完整停止）。
+
+### 15.4 实测（APK 33）
+
+- 安装 → 启动 AstrBot（6185=200）→ 启动 NeroNet（5099=200）→ 点「登录画面」→ 2 秒后 6081 HTTP 200，
+  WebUI 的「NeroNet 登录」标签加载出 noVNC 画面。
+- 重装 APK 后 QQ 会回到登录窗（会话过期）→ 在「NeroNet 登录」标签里点登录 / 扫码即可。
