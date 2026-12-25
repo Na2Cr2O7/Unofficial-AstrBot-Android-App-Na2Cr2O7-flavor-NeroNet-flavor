@@ -73,7 +73,10 @@ class OpenSourceLicensesPage extends StatelessWidget {
                   'App 不把 NeroNet 打包进 APK，安装时由脚本从上游 release 获取。'
                   'App 会生成运行配置 data/config/onebot_<uin>.json 的 wsClients（对接 AstrBot），'
                   '并提供启动/停止/登录画面(noVNC)/临时密码入口，不修改 NeroNet 程序文件。\n\n'
-                  '许可证有中英两个版本、内容一致；如有差异以中文版为准。',
+                  '许可证有中英两个版本、内容一致；如有差异以中文版为准。\n\n'
+                  '本 App 是 NeroNet 的非官方二次发行：与 NeroNet 项目组（GitHub：RinkaSK）无关，'
+                  '未获其认可，也不由其提供安全保证。NeroNet 官方仓库：https://github.com/RinkaSK/NeroNet\n'
+                  '本发行版仅限非商业用途、不收取任何费用、不捆绑 QQ 安装包。',
                 ),
                 const SizedBox(height: 16),
                 const Text(

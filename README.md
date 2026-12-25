@@ -1,4 +1,4 @@
-# 🫧 非官方 AstrBot 安卓 App · Post-NapCat 版（NeroNet 版）
+# 🫧 非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）
 
 > ⚠️ **非官方声明（Unofficial）**
 > 本发行版是社区个人对 **[NeroNet](https://github.com/RinkaSK/NeroNet)** 的二次打包发行，属于**非官方**版本，

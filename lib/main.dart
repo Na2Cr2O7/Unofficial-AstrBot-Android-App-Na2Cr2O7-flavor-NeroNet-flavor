@@ -184,7 +184,7 @@ class _AstrBotState extends State<AstrBot> with WidgetsBindingObserver {
         );
 
         final Widget app = GetMaterialApp(
-              title: 'Astrbot-OpenQQ泡泡版',
+              title: '非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）',
               theme: _theme(lightScheme),
               darkTheme: _theme(darkScheme),
               themeMode: ThemeMode.system,

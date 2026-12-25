@@ -1057,6 +1057,40 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  Future<void> _showUnofficialNotice() async {
+    const official = 'https://github.com/RinkaSK/NeroNet';
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('非官方声明'),
+        content: const SelectableText(
+          '非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）\n\n'
+          '本发行版是社区个人对 NeroNet 的二次打包发行，属于非官方版本，'
+          '与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证。\n\n'
+          'NeroNet 官方仓库：\nhttps://github.com/RinkaSK/NeroNet\n\n'
+          '本发行版仅限非商业用途，不收取任何费用；不捆绑 QQ 安装包。\n'
+          'NeroNet 的 Native 组件原样取自官方发行包，未作修改。\n\n'
+          'NeroNet 许可协议全文见「设置 → 开源许可」。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              final uri = Uri.parse(official);
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+            child: const Text('打开 NeroNet 官方仓库'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -1088,6 +1122,12 @@ class _SettingsPageState extends State<SettingsPage> {
           title: const Text('开源许可'),
           subtitle: const Text('BSD-3-Clause / OpenQQ AGPL-3.0 / NeroNet License'),
           onTap: () => Get.to(() => const OpenSourceLicensesPage()),
+        ),
+        ListTile(
+          leading: const Icon(Icons.public_outlined),
+          title: const Text('非官方声明'),
+          subtitle: const Text('非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版） · NeroNet 官方仓库链接'),
+          onTap: _showUnofficialNotice,
         ),
         ValueListenableBuilder<int>(
           valueListenable: ThemePreferences.revision,
