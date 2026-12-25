@@ -25,6 +25,7 @@
 ## 3. NeroNet（独立组件，非开源）
 
 - 上游：https://github.com/RinkaSK/NeroNet
+- 本 App 是 NeroNet 的**非官方**二次发行：与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证
 - 版本：NeroNet 2.3.3（linux-arm64-with-node）
 - 许可证：NeroNet License（版本 2.2.2，适用于 2.2.2 及以后版本）——**不是开源许可证**，仅允许透明、学习和非商业自行部署
 - 全文：`LICENSES/NeroNet-LICENSE.txt`（English）、`LICENSES/NeroNet-LICENSE.zh-CN.md`（中文，以中文版为准）

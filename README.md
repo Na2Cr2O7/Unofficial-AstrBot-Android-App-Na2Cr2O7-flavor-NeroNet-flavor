@@ -1,3 +1,14 @@
+# 🫧 非官方 AstrBot 安卓 App · Post-NapCat 版（NeroNet 版）
+
+> ⚠️ **非官方声明（Unofficial）**
+> 本发行版是社区个人对 **[NeroNet](https://github.com/RinkaSK/NeroNet)** 的二次打包发行，属于**非官方**版本，
+> 与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证。
+> NeroNet 官方仓库：<https://github.com/RinkaSK/NeroNet>
+> 本发行版仅限**非商业用途**，不收取任何费用；**不捆绑 QQ 安装包**。
+> 完整说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、下方「许可证说明」与 NeroNet 许可协议全文。
+
+---
+
 > **界面（Material 3）**：界面改为 **Material 3**（Flutter 原生实现），不再使用背景图 + 毛玻璃那套外观。
 > 外观设置只保留两项：**主题色**（点选色板）和 **使用系统强调色**（Android 12+ 动态取色，旧系统回落主题色）。
 > 终端底色改为 `#0C0C0C`，图标同步更新。
@@ -6,8 +17,6 @@
 > 现在安装脚本改为从 **`CAMUNVS/OpenQQ`**（同源 AGPL fork，功能更多）按固定 commit
 > `c0306d14d78729ef85544a3a4cb42ef7f4a188d3` 下载 `https://codeload.github.com/CAMUNVS/OpenQQ/tar.gz/<commit>`，
 > 失败才退回 `git clone`，并在最后校验 `src/main.mjs` / `package.json` 非空。
-> 另外修掉一个老 bug：安装标记以前写 `Latest`，而 App 里 `OpenQQDefaults.version` 是 `v0.4.0`，
-> 导致装完仍显示“请先在环境管理中安装 OpenQQ”。
 
 ## 🙏 致谢
 感谢以下开源项目为本 App 提供基础支持：
@@ -15,15 +24,25 @@
   - [**AstrBot-Bubble-Android-App**](https://github.com/MuFengDR/AstrBot-Bubble-Android-App)：原版AstrBot 泡泡版 项目
  - [**Code LFA**](https://github.com/nightmare-space/code_lfa)：提供安卓端 Ubuntu 容器环境
  - [**AstrBot**](https://docs.astrbot.app/)：强大的多平台聊天机器人框架
-  - [**CAMUNVS/OpenQQ**](https://github.com/OpenQQ/OpenQQ)：[当前 QQ 接入方案](https://github.com/CAMUNVS/OpenQQ)
+ - [**NeroNet**](https://github.com/RinkaSK/NeroNet): 推荐的 QQ 接入方案
+ - [**CAMUNVS/OpenQQ**](https://github.com/CAMUNVS/OpenQQ)：可选的 QQ 接入方案
  - ~~[**OpenQQ**](https://github.com/OpenQQ/OpenQQ)：当前 QQ 接入方案~~**删库了**
  - ~~[**NapCatQQ**](https://napneko.github.io/guide/napcat)：旧版 QQ 接入方案~~ **删库了,代码保留用于兼容，入口已隐藏**
 
+## 🫧 关于本发行版（非官方声明与合规）
 
-# 🫧 AstrBot 安卓 App-OpenQQ 版：让每一个普通人都能拥有自己的 AI 聊天机器人
+**非官方二次发行**：本发行版对 [NeroNet](https://github.com/RinkaSK/NeroNet) 进行二次打包后公开发布，
+NeroNet 官方仓库：<https://github.com/RinkaSK/NeroNet>。
 
+- 只用于非商业用途，不收取任何费用
+- NeroNet 的 Native 组件原样取自官方发行包，未作修改；不修改 NeroNet 程序文件
+- 不使用 NeroNet 官方标识（Logo）与角色形象作为本发行版的名称、图标或宣传（软件内原有标识随软件原样保留）
+- 不捆绑 QQ 安装包（QQ 由安装脚本在运行时从官方地址下载）
+- 附带 NeroNet 许可协议全文（见下方「许可证说明」），并保留其版权、署名和其他声明
 
-在手机上可完整运行的QQ机器人。
+本发行版符合 [NeroNet 许可协议](LICENSES/NeroNet-LICENSE.zh-CN.md) 第 4.2 节「社区非商业发行」条款。
+
+**在手机上可完整运行的 QQ 机器人。**
 
 只需要两部安卓手机，安装 App，等待应用启动完成，扫码登录 QQ，填入大模型密钥，就能让这个 QQ 号“活”起来。
 >非常遗憾目前尚无在一台手机上扫码完成登录QQ的方法。~~但是你可以试试镜子+分屏~~
@@ -38,7 +57,7 @@
 
 ---
 
-<p align="center">当然，这个软件是 【开源】 且 【免费】 的 ！！！
+<p align="center">App 本体以 BSD-3-Clause 开源、且免费；NeroNet 是单独的非开源组件，按其许可使用。
 
 ---
 
@@ -60,7 +79,7 @@
 ### 🔧 初始化注意事项（请逐条阅读，以避免初始化失败）
 
 1. **首次启动环境安装**  
- - 主页->环境管理 依次安装“基础命令”、“uv”、“OpenQQ”、“AstrBot”
+ - 主页->环境管理 依次安装“基础命令”、“uv”、“NeroNet”、“AstrBot”
  - 安装完成，点击刷新，图标右下显示绿色勾则安装成功
 
 2. **强烈建议人工监视终端输出**  
@@ -102,28 +121,28 @@
  - 主页点击“启动 AstrBot”，等待 WebUI 可以打开。  
  - OpenQQ 启动前会检查 AstrBot 是否已运行，并自动同步 aiocqhttp token。
 
-3. **启动 OpenQQ 并扫码**  
- - 主页点击“启动 OpenQQ”，再点“登录画面”。  
+3. **启动 NeroNet / OpenQQ 并扫码**  
+ - 主页点击“启动 NeroNet / 启动 OpenQQ”，再点“登录画面”。  
  - 使用你手机上的 QQ 扫码登录；登录成功后卡片会显示账号，登录画面默认自动关闭。  
     >非常遗憾目前尚无在一台手机上扫码完成登录QQ的方法。
- - QQ 登录态会持久化，正常情况下重启 App / OpenQQ 后无需再次扫码。
+ - QQ 登录态会持久化，正常情况下重启 App / NeroNet / OpenQQ   后无需再次扫码。
 
 4. **查看通知栏状态**  
  - 成功运行后，通知栏将显示“正在运行”常驻通知。  
  - 🔴 **禁止手动清除该通知**，否则服务将终止。
 
 5. **首次登录控制台**  
- - **默认用户名和密码均为：`astrbot`**  
+ - **默认用户名为：`astrbot`，密码在终端内**  
  - 登录后请按提示立即修改密码，确保账户安全。
 
-6. **无需手动配置 OpenQQ 通信接口**  
- - OpenQQ 与 AstrBot 的 `aiocqhttp` 连接会由 App 自动维护，包括端口和 token。  
- - ❌ 不要手动修改 `/root/OpenQQ/config/openqq.json`，否则可能导致连接中断。
+6. **无需手动配置 NeroNet / OpenQQ 通信接口**  
+ - NeroNet / OpenQQ 与 AstrBot 的 `aiocqhttp` 连接会由 App 自动维护，包括端口和 token。  
+ - ❌ 不要手动修改配置，否则可能导致连接中断。
 
 7. **填写大模型 API 密钥**  
  - 前往**模型提供商**页面，新增并填入你的模型服务商提供的 Token（API Key）。
  - **这是你唯一需要动手配置的地方，请自行搜索，或参考 AstrBot 官方[**文档**](https://docs.astrbot.app/)的 “接入大模型服务” 页面。**  
- - 支持 OpenAI、Anthropic、智谱、DeepSeek、Dify 等平台。  
+ - 支持 OpenAI、智谱、DeepSeek、Dify 、MiniMax 等平台。  
  - 配置完成后保存并重启机器人即可。
 
 
@@ -145,7 +164,7 @@
 | 插件扩展功能 | ✅ | 可开启翻译、搜索、记忆等功能插件 |
 | 后台稳定运行 | ✅ | 息屏、切后台不中断，消息实时响应 |
 | QQ 富媒体消息 | ✅ | OpenQQ v0.4.0 已修复收图下载；部分大图/表情仍受上游限制 |
-| QQ 多账号 | ❌ | 当前 OpenQQ 方案为单账号；旧 NapCat 多账号入口已隐藏 |
+| QQ 多账号 | ❌ | 当前方案为单账号；旧 NapCat 多账号入口已隐藏 |
 | 支持Telegram平台 | ❔  | 未测试 |
 | 代码执行器 | ❌ | 代码沙箱的启用，依赖于 Docker 环境，安卓上的 ubuntu 容器默认未安装 |
 
@@ -166,7 +185,7 @@
 本项目基于[**AstrBot-Android-App**](https://github.com/zz6zz666/AstrBot-Android-App)进行重构，解决了下面问题：
 - 修复了启动卡在**配置中**的bug
 - 安装分步进行，不再一次安装，减少出错概率。首次启动请在主页点击**环境管理**进行安装
-- QQ 接入从 **删库的NapCat** 迁移到 OpenQQ，~~当前为单 QQ 账号~~由于QQ限制，一台Linux上面只能存在一个QQ实例。
+- QQ 接入从 **删库的NapCat和OpenQQ** 迁移到 NeroNet / CAMUNVS/OpenQQ ，由于QQ限制，一台Linux上面只能存在一个QQ实例。
 - 优化了使用体验
 - [**AstrBot-Android-App**](https://github.com/zz6zz666/AstrBot-Android-App)、 [**AstrBot-Bubble-Android-App**](https://github.com/MuFengDR/AstrBot-Bubble-Android-App) 和本项目三者均可共存
 <details>
@@ -217,12 +236,42 @@
 > 📌 **一句话总结**：  
 > AstrBot 是一个功能强大、高度可扩展的 AI 机器人开发框架，适合开发者、极客用户构建专业级聊天机器人。
 
+## 什么是 NeroNet?
+
+**NeroNet 是一个“连接器”或“协议实现端”**，它的核心作用是**将你已经登录的 QQ 账号，转换成一个标准的 OneBot v11 接口**，以便接入其他机器人框架。
+
+### 🎯 NeroNet 的核心定位：只管收发，策略交给你
+
+NeroNet 的设计哲学非常清晰：它只负责 **“收发消息”** 这一基础通信层，而把 **“如何回复、执行什么功能”** 的聊天逻辑和插件系统，完全交给上层的机器人框架（如 AstrBot、qq-bridge）来处理。
+
+
+### ⚙️ 核心功能与特性
+
+NeroNet 围绕“稳定、易用地提供 OneBot v11 接口”这一目标，提供了以下关键功能：
+
+*   **标准协议支持**：全面支持 OneBot v11 的 **HTTP、正向 WebSocket、反向 WebSocket 和 HTTP POST** 接口，且可以同时开启多个。
+*   **跨平台部署**：支持 **Windows x64、Linux x64、Linux ARM64** 以及 **Docker**。还提供了附带 Node.js 运行环境的“解压即用”包，简化了部署流程。
+*   **功能覆盖全面**：除了基础的消息收发，还支持群管理、好友/加群申请处理、群公告、群文件、精华消息、表情回应，甚至**QQ 空间**等操作。也可以通过脚本添加自定义动作。
+*   **健壮的连接管理**：具备**自动恢复**能力，在 QQ 重新登录或连接中断后能自动重连，并在失败时提供明确的错误原因和处理建议。
+*   **可视化管理**：内置一个**浏览器管理界面**，可以查看运行状态、修改配置、查看日志和调试动作，默认只允许本机访问，保障安全。
+*   **灵活的部署选项**：除了常规的电脑/服务器部署，还支持**仅用手机**在 Linux 云服务器上一键部署，并提供了在安卓手机 Termux 环境中运行的实验性方案。
+
+### ⚠️ 重要提醒
+
+在了解 NeroNet 时，有一点需要特别留意：
+
+**并非开源许可**：NeroNet 的许可协议**不是**常见的开源许可证（如 MIT、GPL）。它允许**非商业用途**（个人学习、研究、私人使用等），但**禁止商业用途**，例如付费托管、代部署或将其并入付费产品中。
+
+### 💎 总结
+
+**NeroNet 是一个专注于解决“QQ 账号如何标准化接入 OneBot 生态”这一问题的工程工具**。如果你已经有一个基于 OneBot v11 的机器人框架（如 AstrBot），并希望将你的 QQ 账号接入其中，NeroNet 提供了一种功能全面、跨平台且易于部署的解决方案。
+
 ## 🧭 什么是 OpenQQ？
 
 
 <div align=center>
 
-<img src="https://github.com/feijx3/OpenQQ/raw/main/web/logo.svg" width=150 />
+<img src="https://github.com/CAMUNVS/OpenQQ/raw/main/web/logo.svg" width=150 />
 <div style="margin:2em"></div>
 </div>
 
@@ -257,16 +306,6 @@ OpenQQ 提供了一整套机器人开发和管理工具：
 
 
 
----
-
-
-
----
-
-> **NeroNet 接入试验已停用（2026-12-05）**：
-> App 内入口与资产；详细时间线与判断见 [`docs/NeroNet-接入评估.md`](docs/NeroNet-接入评估.md) 第 12 节。
-> 未来可能计划重新加入。
-
 ## ⚡ 安装加速（2026-12-05）
 
 真正执行安装的是 bootstrap 下载的签名安装器，所以加速通道加在 APK 自带的
@@ -298,20 +337,144 @@ flutter build apk --release --flavor normal
 
 ## 许可证说明 📜
 
-本项目分成两个独立组件：
+本发行版由多个独立组件构成：
 
-- **App 本体**：BSD-3-Clause，见根目录 `LICENSE`
-- **OpenQQ**：AGPL-3.0，安装时从上游仓库获取，不打包进 APK
+- **App 本体**：BSD-3-Clause，见根目录 `LICENSE` 与 [`LICENSES/BSD-3-Clause.txt`](LICENSES/BSD-3-Clause.txt)
+- **NeroNet**（独立组件，**非开源**）：NeroNet 许可协议 v2.2.2（适用于 2.2.2 及以后版本；仅允许透明、学习和非商业自行部署）
+  - 中文版（**以中文版为准**）：[`LICENSES/NeroNet-LICENSE.zh-CN.md`](LICENSES/NeroNet-LICENSE.zh-CN.md)
+  - English：[`LICENSES/NeroNet-LICENSE.txt`](LICENSES/NeroNet-LICENSE.txt)
+  - 官方仓库：<https://github.com/RinkaSK/NeroNet>
+  - App 不打包 NeroNet；安装时由脚本从上游 release 获取官方发行包（原生组件未修改）
+- **OpenQQ**：AGPL-3.0，安装时从上游仓库获取，不打包进 APK —— [`LICENSES/AGPL-3.0.txt`](LICENSES/AGPL-3.0.txt)
 
-第三方许可证、OpenQQ 版本与修改说明见：
+第三方许可证、组件版本与修改说明见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)；
+App 内「设置 → 开源许可」也可以查看完整文本。
 
-- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
-- [`LICENSES/AGPL-3.0.txt`](LICENSES/AGPL-3.0.txt)
-- [`LICENSES/BSD-3-Clause.txt`](LICENSES/BSD-3-Clause.txt)
+---
 
-App 内“设置 → 开源许可”也可以查看完整文本。
+## NeroNet 许可协议（全文）
 
-如果后续把 OpenQQ 源码或二进制直接打进 APK，需要重新评估整体分发方式，通常应把整体按 AGPL-3.0 发布。
+以下为 **NeroNet 许可协议中文版（2.2.2）**，摘自 NeroNet 2.3.3 官方发行包的 `LICENSE.zh-CN.md`（原文未改）。
+中英文两版内容相同、效力相同，如有不一致以中文版为准；英文版见 [`LICENSES/NeroNet-LICENSE.txt`](LICENSES/NeroNet-LICENSE.txt)。
+
+## NeroNet 许可协议
+
+版本：2.2.2（适用于 NeroNet 2.2.2 及以后的版本）
+
+Copyright 2026 NeroNet 项目组（GitHub：RinkaSK）
+
+本协议不是开源许可。公开源代码或发行包，只是为了透明、学习和非商业的自行部署。
+
+本协议有中文版（本文件）和英文版（[LICENSE](LICENSE)），两者内容相同、效力相同；如有不一致，以中文版为准。
+
+### 1. 适用范围
+
+本协议适用于 NeroNet 项目组发布的 NeroNet 2.2.2 及以后的版本。2.2.1 及以前已经发布的版本仍按其随附的 PolyForm Noncommercial License 1.0.0 提供，本协议不追溯适用。
+
+本软件中的第三方组件（列于 `THIRD_PARTY_NOTICES.md`、`native/licenses/` 和 `integrations/qq-bridge/adapter/`，以及随附的 Node.js 运行环境）按各自的许可提供，不适用本协议。
+
+### 2. 定义
+
+- **项目组**：NeroNet 项目组（GitHub：RinkaSK），本软件的许可人。
+- **本软件**：项目组依据本协议提供的 NeroNet，分为 Native 组件和上层两部分。
+- **Native 组件**：安装目录 `native/` 文件夹中的程序文件及其清单和构建说明，不包括其中的第三方组件。
+- **上层**：本软件中 Native 组件以外的部分，包括 `app/`、`webui/`、`scripts/`、启动和管理脚本、集成工具和文档。
+- **官方发行包**：项目组在 NeroNet 官方 GitHub 发布页（<https://github.com/RinkaSK/NeroNet/releases>）发布的安装包。
+- **非商业用途**：个人以学习、研究、实验、兴趣、私人娱乐等为目的、且不预期任何商业应用的使用；以及慈善组织、教育机构、公共研究组织、公共安全或卫生组织、环境保护组织或政府机构的使用。
+- **商业用途**：主要为了获取商业利益或报酬而使用本软件，包括但不限于：出售或转售本软件；提供基于本软件的付费托管、代部署、代搭建或代运营服务；把本软件并入付费的产品或服务；以收费方式运行本软件对外提供服务。属于商业用途的使用，即使由上述非商业组织进行，也不属于非商业用途。
+- **你**：同意本协议的个人或组织。
+
+### 3. 接受
+
+安装、运行、复制、修改或分发本软件，即表示你同意本协议。不同意的，请不要使用本软件。
+
+### 4. 上层
+
+#### 4.1 基本许可
+
+项目组授予你以下许可，仅限非商业用途：
+
+1. 使用、复制上层；
+2. 修改上层；
+3. 为自己或本组织内部的非商业使用，构建、修改安装包或容器镜像，并部署到你自己控制的设备上；
+4. 向 NeroNet 官方仓库提交贡献（例如 Pull Request）；
+5. 原样再分发完整、未经修改的官方发行包，但须同时附带本协议。
+
+依照第 3 项构建或修改的安装包、容器镜像，不得向第三方公开发布；需要公开发布的，须符合第 4.2 节，或者取得项目组的书面授权。
+
+#### 4.2 社区非商业发行
+
+同时满足下列全部条件的，可以不经单独授权，公开发布上层的修改版本，或对本软件进行二次打包后公开发布（例如容器镜像、安装器、整合包）：
+
+1. 只用于非商业用途，不收取任何费用；
+2. 在发行版的名称、说明和发布页面上显著标明“非官方”，并附上 NeroNet 官方仓库的链接（<https://github.com/RinkaSK/NeroNet>）；
+3. 其中的 Native 组件原样取自官方发行包，没有修改；
+4. 不把官方标识（Logo）和角色形象用于发行版自身的名称、图标、页面或宣传，不冒充官方，不暗示得到项目组的认可，也不暗示项目组为其提供安全保证；软件内部原有的标识（例如管理界面中的）可以随软件原样保留；
+5. 不捆绑 QQ 安装包；
+6. 附带本协议全文，并保留版权、署名和其他声明。
+
+项目组有合理依据认为某个发行版存在安全问题，或者已经给用户造成实际损害时，可以书面通知发布者停止发布，并说明理由；发布者收到通知后应停止发布。除此之外，项目组不撤销符合本节条件的发行。
+
+#### 4.3 需要书面授权的情形
+
+不满足第 4.2 节全部条件的公开发布，须事先取得项目组的书面授权，包括用于商业用途、修改 Native 组件、把官方标识或角色形象用于发行版自身等。书面授权可以附带条件，例如跟随官方的安全更新等。
+
+申请授权请通过 NeroNet 官方 GitHub 仓库（<https://github.com/RinkaSK/NeroNet>）的 Issue 联系项目组；涉及安全问题的，请使用私密安全报告。
+
+#### 4.4 贡献
+
+你提交贡献时，即授予项目组以任何方式（包括按本协议或其他条款）使用、修改和发布该贡献的权利，并保证你有权提交该贡献。
+
+### 5. Native 组件
+
+Native 组件是专有软件，不开放源代码。项目组授予你在非商业用途下、作为本软件的一部分安装和运行 Native 组件的许可。除此之外：
+
+1. 未经项目组书面许可，不得单独分发 Native 组件，不得修改 Native 组件，不得将其用于 NeroNet 以外的软件或项目；
+2. 不得对 Native 组件进行反编译、反汇编或其他逆向工程，但适用法律明确允许、且不能以合同排除的情形除外；
+3. 原样再分发完整、未经修改的官方发行包（第 4.1 节第 5 项），以及在符合第 4.2 节的发行版中原样附带 Native 组件，都是允许的。
+
+发现安全问题时，可以通过 NeroNet 官方 GitHub 仓库的私密安全报告（Security Advisories）私下报告给项目组，请不要公开披露。
+
+### 6. 名称和标识
+
+本协议不授予你使用 NeroNet 标识（Logo）和角色形象的权利。
+
+你可以为说明用途而描述性地提及“NeroNet”，例如“适用于 NeroNet 的……（非官方）”，但须标明“非官方”。未经项目组书面授权，不得：
+
+- 把官方标识或角色形象用于你自己的产品、发行版、名称、图标、页面或宣传（软件内部原有的标识随软件原样保留的除外，见第 4.2 节第 4 项）；
+- 把“NeroNet”用作你自己产品的主名称，使人误以为是官方产品；
+- 冒充官方，或暗示与项目组有关、得到项目组的认可。
+
+原样再分发的官方发行包可以保留其中原有的名称和标识。
+
+### 7. 保留声明
+
+不得删除、遮蔽或改动本软件中的版权、署名、许可和其他声明，原样再分发时也一样。
+
+### 8. 合理使用
+
+依照适用法律，你可能对本软件享有合理使用或类似的权利。本协议不限制这些权利。
+
+### 9. 违约和终止
+
+你第一次收到项目组的书面通知，被告知你违反了本协议时，如果你在收到通知后 32 天内完全遵守本协议，并采取切实步骤纠正过去的违约行为，你的许可仍可继续有效。否则，你依据本协议取得的所有许可立即终止。
+
+在此之后再次违反本协议的，项目组可以书面通知终止你的许可，不再给予纠正期。
+
+许可终止后，你应停止使用并删除本软件。
+
+### 10. 无担保和责任限制
+
+***在法律允许的最大范围内，本软件按“现状”提供，不附带任何明示或默示的担保或条件；对于因本协议或因本软件的使用或性质而产生的任何损害，无论依据何种法律主张，项目组均不对你承担责任。***
+
+### 11. 适用法律
+
+本协议适用中华人民共和国大陆地区法律，不包括其冲突法规则。
+
+### 12. 其他
+
+本协议没有明确授予的权利，均由项目组保留。项目组可以向其他人授予不同条件的许可。商业用途以及本协议不允许的其他用途，须事先取得项目组的书面授权，联系方式见第 4.3 节。
+
 
 ---
 
