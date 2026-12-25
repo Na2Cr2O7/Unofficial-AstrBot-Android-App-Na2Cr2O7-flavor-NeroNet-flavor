@@ -2803,6 +2803,12 @@ fi
     pendingWebUiTargetId.value = targetId;
   }
 
+  void requestOpenNeroNetWebUi() {
+    const targetId = 'neronet-webui';
+    showWebUiTarget(targetId);
+    pendingWebUiTargetId.value = targetId;
+  }
+
   Future<bool> isPortAvailable(int port) => _isPortAvailable(port);
 
   void requestOpenOpenCodeWebUi() {

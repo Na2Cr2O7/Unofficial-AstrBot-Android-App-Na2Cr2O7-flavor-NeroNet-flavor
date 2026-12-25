@@ -553,3 +553,48 @@ PRoot 下 native host ↔ supervisor 的 IPC 在 QQ 进程里保持不住（`NER
 - 包保留在 `/root/nn`（未删除，方便后续复测）
 - NeroNet / QQ 进程均已停止；OpenQQ 未启动
 - 诊断：`/root/nn/data/supervisor-metadata.jsonl`、`/root/nn/data/logs/neronet-2026-12-10.log`
+
+## 14. 2.3.3 复测通过 + App 内接入（2026-12-25）
+
+### 14.1 结论
+
+**NeroNet 2.3.3 的 PRoot 支持在本机能跑通**：QQ → NeroNet → OneBot → AstrBot 全链路已实测。
+App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot 入口（与 OpenQQ 并列）。
+
+### 14.2 2.2.2 → 2.3.3 的关键变化
+
+- 2.2.2 的 `component-not-loaded → restart-qq ×3 → NERONET_QQ_RESTART_LIMIT` 循环；
+  2.3.3 改成**未登录时只等待、不重启**（`NERONET_WAITING_FOR_LOGIN_SESSION stage=login`）。
+- 2.3.3 新增 `tracedByPRoot()` / `detached-from-proot` 处理与更新的 native 库。
+- 实测：`TracerPid` → `proot`、`own()`（uid 0 匹配）、inode maps 匹配、自动 `Xvfb :90`、
+  自动 `--no-sandbox`、`neronet_live_binding.so` 注入映射均正常。**不需要任何 JS 补丁。**
+
+### 14.3 联调时踩到的坑（已修 / 规避）
+
+| 现象 | 原因 | 处理 |
+|---|---|---|
+| 「对接 AstrBot」后 NeroNet 没重启起来 | `stop()` 异步（onCommandExit 才把 running 置 false），3 秒后 `start()` 见 running 仍 true 直接 return | 等 `running/stopping` 都变 false 再 start |
+| 重启后 QQ 回登录窗、状态「等待 QQ 完成登录」 | `~/.config/QQ` 会话失效 | VNC / WebUI 扫码或点「登录」重新登一次 |
+| 出现两个 QQ 进程，登录的不是 NeroNet 等的那只 | stop 只停 supervisor（QQ/Xvfb 仍在），再次 start 又拉了一只 QQ | `neronet-stop.sh` 改成完整停止（同时 pkill QQ / Xvfb :90），下次 start 只留一只 |
+| x11vnc 报 `XOpenDisplay(":90") failed: Authorization required` | NeroNet 生成的 `data/xvfb.auth` 只有 `unix:0`/`unix:91` 条目，缺 `:90` | `xauth -f data/xvfb.auth add localhost/unix:90 MIT-MAGIC-COOKIE-1 <同一 cookie>` 后 x11vnc 正常；VNC 用 5901 / noVNC 6081 |
+| gh-proxy 下载 48MB 只有 ~12KB/s | 镜像对该文件限速 | 安装脚本依次尝试镜像，`--speed-time 15 --speed-limit 80000` 自动换到快镜像（实测 gh.monlor.com ~1MB/s、gh.dpik.top、gh.geekertao.top） |
+
+### 14.4 App 内入口（APK 31 起）
+
+- **主页 NeroNet 卡片**（OpenQQ 下方）：状态 `QQ <uid> · 已登录/未启动`，按钮「启动 NeroNet / 停止」「打开 WebUI」，
+  「⋯」菜单：刷新状态、打开 NeroNet WebUI、复制 WebUI 地址、**对接 AstrBot**。
+- **环境管理**：新增 `NeroNet` 步骤（`assets/neronet-install.sh`），走 `ASTRBOT_GITHUB_PROXY` 加速镜像，
+  下载 `NeroNet-2.3.3-linux-arm64-with-node.tar.gz` 到 `/root/NeroNet-2.3.3-linux-arm64-with-node`，
+  补齐依赖（xvfb / xdotool / imagemagick / zbar-tools / qrencode / libasound2t64），写 `/root/.neronet-android/installed.json`。
+- **WebUI 靶点**：`neronet-webui` → `http://127.0.0.1:5099`。
+- **对接 AstrBot**：读 `/root/AstrBot/data/cmd_config.json` 的 aiocqhttp `ws_reverse_token` / 端口，
+  把 `ws://127.0.0.1:<port>/ws` 写进 NeroNet 的 `data/config/onebot_<uin>.json` → `networks.wsClients`（name=astrbot），
+  然后重启 NeroNet。成功后 AstrBot 日志出现 `aiocqhttp(OneBot v11) 适配器已连接`。
+
+### 14.5 实测结果
+
+- `gatewayStarted:true, epoch:1, pid:23100`
+- OneBot HTTP 3000 `get_login_info` → `{"user_id":1692860991,"nickname":"龙涎香"}`
+- AstrBot：`13:53:10.924 [aiocqhttp…] aiocqhttp(OneBot v11) 适配器已连接。`
+- 发消息测试：`send_private_msg` → `3794665782`，`message_id: 1109051285`（仅授权目标）
+- WebUI 5099、OneBot WS 3001 正常

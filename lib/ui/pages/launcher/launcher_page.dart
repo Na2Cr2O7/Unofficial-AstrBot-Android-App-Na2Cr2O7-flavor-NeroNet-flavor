@@ -14,6 +14,7 @@ import '../../../core/config/feature_flags.dart';
 import '../../../core/config/service_ports.dart';
 import '../../../core/constants/scripts.dart' as scripts;
 import '../../controllers/openqq_controller.dart';
+import '../../controllers/neronet_controller.dart';
 import '../../controllers/terminal_controller.dart';
 import '../../widgets/glass_panel.dart';
 
@@ -37,6 +38,9 @@ class _LauncherPageState extends State<LauncherPage>
   OpenQQController get openQQ => Get.isRegistered<OpenQQController>()
       ? Get.find<OpenQQController>()
       : Get.put(OpenQQController());
+  NeroNetController get neroNet => Get.isRegistered<NeroNetController>()
+      ? Get.find<NeroNetController>()
+      : Get.put(NeroNetController());
   final Map<String, _EnvStepState> _environmentStates = {};
   final Map<String, _NapCatAccountOperation> _napCatBusyOperations = {};
   final Map<String, BotBindingConfigState> _botBindingStates = {};
@@ -190,6 +194,17 @@ class _LauncherPageState extends State<LauncherPage>
         await openQQ.install();
         await _refreshEnvironmentStatus();
         _showSnack('OpenQQ 安装已在终端运行');
+        widget.onNavigate?.call(2);
+      } catch (e) {
+        _showSnack('启动失败：$e');
+      }
+      return;
+    }
+    if (step.id == 'neronet') {
+      try {
+        await neroNet.install();
+        await _refreshEnvironmentStatus();
+        _showSnack('NeroNet 安装已在终端运行');
         widget.onNavigate?.call(2);
       } catch (e) {
         _showSnack('启动失败：$e');
@@ -730,6 +745,7 @@ class _LauncherPageState extends State<LauncherPage>
       final napCatReady =
           kEnableNapCat && scriptReady && baseCommandReady && await _hasNapCat();
       final openQQReady = await _hasOpenQQ();
+      final neroNetReady = await _hasNeroNet();
       final astrBotReady = scriptReady && uvReady && await _hasAstrBot();
       final openCodeReady = scriptReady && baseCommandReady && await _hasOpenCode();
 
@@ -754,6 +770,10 @@ class _LauncherPageState extends State<LauncherPage>
         }
         _environmentStates['openqq'] = _EnvStepState(
           installed: openQQReady,
+          enabled: true,
+        );
+        _environmentStates['neronet'] = _EnvStepState(
+          installed: neroNetReady,
           enabled: true,
         );
         _environmentStates['astrbot'] = _EnvStepState(
@@ -869,7 +889,22 @@ class _LauncherPageState extends State<LauncherPage>
     }
   }
 
-  Future<bool> _anyFileExists(List<File> files) async {
+  Future<bool> _hasNeroNet() async {
+  final marker = File(
+    '${scripts.ubuntuPath}/root/.neronet-android/installed.json',
+  );
+  if (!await marker.exists()) return false;
+  try {
+    var text = await marker.readAsString();
+    if (text.startsWith('\uFEFF')) text = text.substring(1);
+    final data = jsonDecode(text);
+    return data is Map && data['neronet'] == NeroNetDefaults.version;
+  } catch (_) {
+    return false;
+  }
+}
+
+Future<bool> _anyFileExists(List<File> files) async {
     for (final file in files) {
       if (await file.exists()) return true;
     }
@@ -964,6 +999,8 @@ class _LauncherPageState extends State<LauncherPage>
                           const SizedBox(height: 12),
                         ],
                         _buildOpenQQCard(context),
+                        const SizedBox(height: 12),
+                        _buildNeroNetCard(context),
                         const SizedBox(height: 12),
                         Obx(() => homeController.isOpenCodeInstalled.value
                             ? Column(
@@ -1238,6 +1275,170 @@ class _LauncherPageState extends State<LauncherPage>
       message: '请先在环境管理中安装 AstrBot',
       child: card,
     );
+  }
+
+  Widget _buildNeroNetCard(BuildContext context) {
+    return GetBuilder<NeroNetController>(
+      builder: (neronet) {
+        final installed = neronet.instance.installed ||
+            _environmentStates['neronet']?.installed == true;
+        final data = neronet.instance;
+        final running = data.running || data.starting;
+        final status = data.installing
+            ? '安装中'
+            : data.starting
+                ? '启动中'
+                : data.stopping
+                    ? '停止中'
+                    : running
+                        ? (data.loggedIn ? '已登录' : '等待登录')
+                        : '未启动';
+        final qq = data.selfId.isNotEmpty ? data.selfId : '未登录';
+        final accountLine = 'QQ $qq · $status';
+        final card = GlassPanel(
+          padding: const EdgeInsets.all(16),
+          opacity: homeController.cardGlassOpacity.value,
+          blur: homeController.glassBlurAmount.value * 30,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.hub_outlined),
+                  const SizedBox(width: 8),
+                  Text('NeroNet', style: Theme.of(context).textTheme.titleMedium),
+                  const Spacer(),
+                  PopupMenuButton<String>(
+                    tooltip: 'NeroNet 更多',
+                    onSelected: (value) async {
+                      switch (value) {
+                        case 'refresh':
+                          await neroNet.refreshInstalled();
+                          break;
+                        case 'openWebUi':
+                          homeController.requestOpenNeroNetWebUi();
+                          widget.onNavigate?.call(1);
+                          break;
+                        case 'copyWebUi':
+                          await Clipboard.setData(
+                              ClipboardData(text: neronet.webUiUrl));
+                          _showSnack('已复制 NeroNet WebUI 地址');
+                          break;
+                        case 'syncAstrBot':
+                          await _syncNeroNetWithAstrBot();
+                          break;
+                      }
+                    },
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'refresh',
+                        child: Text('刷新状态'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'openWebUi',
+                        child: Text('打开 NeroNet WebUI'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'copyWebUi',
+                        child: Text('复制 WebUI 地址'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'syncAstrBot',
+                        child: Text('对接 AstrBot'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                accountLine,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              if (data.lastError.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  data.lastError,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _homeButton(
+                      context: context,
+                      tone: running
+                          ? _HomeButtonTone.destructive
+                          : _HomeButtonTone.primary,
+                      onPressed: data.installing || data.stopping
+                          ? null
+                          : () => _toggleNeroNet(running),
+                      icon: Icon(running ? Icons.stop : Icons.play_arrow),
+                      label: Text(running ? '停止' : '启动 NeroNet'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _homeButton(
+                      context: context,
+                      onPressed: running && !data.installing
+                          ? () {
+                              homeController.requestOpenNeroNetWebUi();
+                              widget.onNavigate?.call(1);
+                            }
+                          : null,
+                      icon: const Icon(Icons.web),
+                      label: const Text('打开 WebUI'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+        return _buildInstallGatedCard(
+          installed: installed,
+          message: '请先在环境管理中安装 NeroNet',
+          child: card,
+        );
+      },
+    );
+  }
+
+  Future<void> _toggleNeroNet(bool running) async {
+    try {
+      if (running) {
+        await neroNet.stop();
+      } else {
+        await neroNet.start();
+      }
+    } catch (e) {
+      _showSnack('$e');
+    }
+  }
+
+  Future<void> _syncNeroNetWithAstrBot() async {
+    try {
+      final changed = await neroNet.syncAstrBot();
+      if (!changed) {
+        _showSnack('AstrBot 对接配置已是最新');
+        return;
+      }
+      _showSnack('已写入 AstrBot 对接配置，正在重启 NeroNet…');
+      if (neroNet.instance.running) {
+        await neroNet.stop();
+        // stop() 是异步的（onCommandExit 回调里才把 running 置 false），
+        // 必须等它真的停下来，否则 start() 看到 running 仍为 true 会直接返回。
+        for (var i = 0; i < 60 && (neroNet.instance.running || neroNet.instance.stopping); i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+        }
+        await Future<void>.delayed(const Duration(seconds: 1));
+        await neroNet.start();
+      }
+    } catch (e) {
+      _showSnack('$e');
+    }
   }
 
   Widget _buildOpenQQCard(BuildContext context) {
@@ -2689,6 +2890,13 @@ class _LauncherPageState extends State<LauncherPage>
         '安装 QQ / Node / OpenQQ 与登录画面（更新频繁，建议定期重装）',
         const Icon(Icons.qr_code_2),
         reinstallDescription: '将重新检查 OpenQQ、QQ 和 Node，保留登录态与 Bot 数据。是否继续？',
+      ),
+      _EnvStep(
+        'neronet',
+        'NeroNet',
+        '下载并安装 NeroNet（PRoot 实验支持，需要 QQ 已登录）',
+        const Icon(Icons.hub_outlined),
+        reinstallDescription: '将重新下载 NeroNet 并替换程序文件，保留 data（登录态/配置/OneBot 令牌）。是否继续？',
       ),
       _EnvStep(
         'astrbot',

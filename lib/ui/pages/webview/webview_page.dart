@@ -8,6 +8,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../controllers/openqq_controller.dart';
+import '../../controllers/neronet_controller.dart';
 import '../../controllers/terminal_controller.dart';
 import '../../widgets/glass_panel.dart';
 import '../settings/settings_page.dart';
@@ -1217,6 +1218,23 @@ class _WebViewPageState extends State<WebViewPage> {
       );
     }
 
+    final neroNet = Get.isRegistered<NeroNetController>()
+        ? Get.find<NeroNetController>()
+        : null;
+    if (neroNet?.instance.installed == true &&
+        !hidden.contains('neronet-webui')) {
+      const url = 'http://127.0.0.1:5099';
+      targets.add(
+        _WebUiTarget(
+          id: 'neronet-webui',
+          title: 'NeroNet',
+          icon: Icons.hub_outlined,
+          url: url,
+          controller: _getCustomController(url),
+        ),
+      );
+    }
+
     if (homeController.isOpenCodeInstalled.value &&
         !hidden.contains('opencode')) {
       final url = ServicePorts.openCodeWebUiUrl;
@@ -1540,6 +1558,7 @@ class _WebViewPageState extends State<WebViewPage> {
     }
     if (target.id == 'opencode' ||
         target.id == 'openqq-webui' ||
+        target.id == 'neronet-webui' ||
         target.id.startsWith('napcat:') ||
         target.customWebViewIndex != null) {
       final controller = _customControllers.remove(target.url);
