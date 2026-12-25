@@ -1,25 +1,25 @@
 # 隐私政策
 
-更新日期：**2025/11/18**
-生效日期：**2025/11/18**
+更新日期：**2026/12/25**
+生效日期：**2026/12/25**
 
 ## 重要告知
-⚠️ **本应用为完全免费开源软件** ⚠️
 
-- 本应用（AstrBot-Bubble-Android-App-OpenQQ）以及原仓库[zz6zz666/AstrBot-Android-App](https://github.com/zz6zz666/AstrBot-Android-App)都是完全免费的开源项目，**从未授权任何个人或平台进行收费分发**
-- 如您通过付费渠道获取本应用，请立即向相关平台举报
-- 官方获取渠道：[GitHub项目页面](https://github.com/Na2Cr2O7/AstrBot-Bubble-Android-App-)
+⚠️ **本应用本体是免费开源软件（BSD-3-Clause），从未授权任何个人或平台收费分发** ⚠️
+
+- 本应用（**非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）**）以及上游 [zz6zz666/AstrBot-Android-App](https://github.com/zz6zz666/AstrBot-Android-App)、[MuFengDR/AstrBot-Bubble-Android-App](https://github.com/MuFengDR/AstrBot-Bubble-Android-App) 都是免费的非商业项目，**从未授权任何个人或平台进行收费分发**；如您通过付费渠道获取本应用，请立即向相关平台举报。
+- 官方获取渠道：[GitHub 项目页面](https://github.com/Na2Cr2O7/AstrBot-Bubble-Android-App-OpenQQ)
+- ⚠️ **非官方声明**：本应用是社区个人对 [NeroNet](https://github.com/RinkaSK/NeroNet) 的二次打包发行，属于**非官方版本**，与 NeroNet 项目组（GitHub：RinkaSK）无关，未获其认可，也不由其提供安全保证。NeroNet 官方仓库：<https://github.com/RinkaSK/NeroNet>。
+- 本应用仅限非商业用途、不收取任何费用、不捆绑 QQ 安装包。NeroNet 的 Native 组件原样取自官方发行包，未作修改。
+- NeroNet 采用 NeroNet 许可协议（v2.2.2，**非开源**，仅允许透明、学习和非商业自行部署）；本应用不打包 NeroNet，安装时由脚本从上游 release 获取。许可证全文与说明见应用内「设置 → 开源许可」与仓库 `THIRD_PARTY_NOTICES.md`。
 
 ## 导言
 
-_AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman」的开源产品[zz6zz666/AstrBot-Android-App](https://github.com/zz6zz666/AstrBot-Android-App) 重构优化版，此版本作者为「MuFengDR」（以下简称“我”）。本《隐私政策》旨在向您说明我如何收集、使用、存储、共享与保护您的信息，以及您如何行使相关权利。请您在使用前仔细阅读并充分理解本政策的全部内容。
-
-
+「非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）」（以下简称“本应用”）由 Na2Cr2O7 基于「zz6zz666」与「AAswordman」的开源产品 [zz6zz666/AstrBot-Android-App](https://github.com/zz6zz666/AstrBot-Android-App) 以及 MuFengDR 的 [AstrBot-Bubble-Android-App](https://github.com/MuFengDR/AstrBot-Bubble-Android-App) 整理、改名与分发（以下简称“我”）。本《隐私政策》旨在向您说明我如何收集、使用、存储、共享与保护您的信息，以及您如何行使相关权利。请您在使用前仔细阅读并充分理解本政策的全部内容。
 
 ## 1. 适用范围
 
-本政策适用于您在使用 _AstrBot-Bubble-Android-App_ 是由基于「zz6zz666」与「AAswordman」的开源产品[zz6zz666/AstrBot-Android-App](https://github.com/zz6zz666/AstrBot-Android-App) 重构优化版，此版本作者为「MuFengDR」（以下简称“我”）。本《隐私政策》旨在向您说明我如何收集、使用、存储、共享与保护您的信息，以及您如何行使相关权利。请您在使用前仔细阅读并充分理解本政策的全部内容。
- 移动应用过程中的个人信息处理活动（包括后续版本、功能模块更新或扩展）。本应用基于 AstrBot 聊天机器人框架、OpenQQ 消息适配器（保留 NapCatQQ 兼容代码）与 Code LFA 的 Ubuntu 容器环境打造，您在使用第三方框架及适配器时，还应遵守其相应的隐私政策。
+本政策适用于您在使用本应用移动应用过程中的个人信息处理活动（包括后续版本、功能模块更新或扩展）。本应用基于 AstrBot 聊天机器人框架、NeroNet（默认）或 OpenQQ（可选）消息适配器（保留 NapCatQQ 兼容代码）与 Code LFA 的 Ubuntu 容器环境打造，您在使用第三方框架及适配器时，还应遵守其相应的隐私政策。
 
 ## 2. 我收集的信息
 
@@ -27,23 +27,23 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 
 - 您主动提供的信息：在反馈、问题咨询或与我联系时，您可能会主动提供的邮箱、问题描述、截图等。若您不主动提供，我不会获取此类信息。
 - 应用版本信息：仅在您主动检查更新时，应用会读取本地应用版本号，并通过网络请求 GitHub API 获取最新版本信息，用于版本比对和更新提示。
-- 本地存储与缓存：为提升加载速度与离线可用性，我可能在本地缓存必要的配置或资源文件（包括但不限于 AstrBot 框架配置、容器环境设置等），不用于识别您的个人身份。
+- 本地存储与缓存：为提升加载速度与离线可用性，我可能在本地缓存必要的配置或资源文件（包括但不限于 AstrBot 框架配置、NeroNet / OpenQQ 配置、容器环境设置等），不用于识别您的个人身份。
 
 说明：
 - 我**不收集**设备信息（如设备型号、操作系统版本、设备标识等）。
 - 我**不收集**日志信息、崩溃数据、性能数据或诊断信息。
 - 我**不使用**任何第三方统计或分析 SDK。
 - 我**不要求**您注册账户。
-- 您通过 OpenQQ 适配器登录的 QQ 账号信息由该适配器在本地处理，我不直接收集和存储您的 QQ 账号凭证，相关数据仅保存在您的设备本地。
+- 您通过 NeroNet / OpenQQ 适配器登录的 QQ 账号信息由该适配器在本地处理，我不直接收集和存储您的 QQ 账号凭证，相关数据仅保存在您的设备本地。
 
 ## 3. 权限使用说明
 
 为实现特定功能，我仅在您使用相关功能或获得您授权时，申请相应系统权限：
 
-- **网络权限**（INTERNET, ACCESS_NETWORK_STATE）：用于连接 AstrBot 服务、访问 WebView 仪表盘、检查应用更新（必要）。
+- **网络权限**（INTERNET, ACCESS_NETWORK_STATE）：用于连接 AstrBot 服务、访问 WebView 仪表盘、下载或更新第三方组件、检查应用更新（必要）。
 - **存储/媒体访问权限**（MANAGE_EXTERNAL_STORAGE, READ/WRITE_EXTERNAL_STORAGE, READ_MEDIA_*）：用于读写 Ubuntu 容器环境文件、AstrBot 框架资源、配置文件及数据备份功能（在功能需要时申请）。
 - **通知权限**（POST_NOTIFICATIONS）：用于向您推送必要的服务提醒（如容器启动状态、机器人运行通知等，可自主选择开启）。
-- **前台服务权限**（FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC）：用于在后台保持 AstrBot 和 OpenQQ 服务运行（必要）。
+- **前台服务权限**（FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC）：用于在后台保持 AstrBot 和 NeroNet / OpenQQ 服务运行（必要）。
 - **电池优化豁免**（REQUEST_IGNORE_BATTERY_OPTIMIZATIONS）：用于请求系统不对应用进行电池优化，以确保后台服务稳定运行（可选，需用户主动授权）。
 
 您可在设备系统设置中随时管理或撤回权限授权，撤回后可能影响相关功能的正常使用，但不影响不依赖该权限的其他功能。
@@ -72,28 +72,31 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 
 ## 6. 第三方服务
 
-本应用集成了以下开源项目和框架，其信息处理活动遵循各自的隐私政策：
+本应用集成了以下第三方组件和框架，其信息处理活动遵循各自的隐私政策：
 
-- **AstrBot Android App**：详情请参考其官方隐私说明（https://github.com/zz6zz666/AstrBot-Android-App）
+- **NeroNet（默认消息适配器）**：QQ 登录态与消息均在本机处理；官方仓库：<https://github.com/RinkaSK/NeroNet>；许可证为 NeroNet 许可协议（非开源）。本应用是 NeroNet 的**非官方**二次发行，与 NeroNet 项目组无关，未获其认可，也不由其提供安全保证。
 - **AstrBot 框架**：详情请参考其官方隐私说明（https://docs.astrbot.app/）
-- **OpenQQ 消息适配器**：QQ 登录态与消息均在本机处理
+- **AstrBot Android App**：详情请参考其官方隐私说明（https://github.com/zz6zz666/AstrBot-Android-App）
+- **OpenQQ 消息适配器（可选）**：QQ 登录态与消息均在本机处理
 - **NapCatQQ（旧版兼容代码）**：入口已隐藏，详情请参考其官方隐私说明（https://napneko.github.io/guide/napcat）
+- **LinuxQQ（QQ 客户端）**：由安装脚本从腾讯官方渠道下载安装；QQ 账号登录与消息处理遵循腾讯的隐私政策
 - **Code LFA 容器环境**：详情请参考其官方隐私说明（https://github.com/nightmare-space/code_lfa）
+- **组件下载源**：安装或更新组件时会访问 GitHub 及其公开加速镜像、PyPI、npm、apt 源以及 QQ 官方下载地址，用于下载 AstrBot、NeroNet、LinuxQQ、Node.js、uv 等组件；这些请求不包含您的个人信息
 
-**说明**：本应用不集成任何第三方统计、分析、广告或推送 SDK。所有数据处理均在您的设备本地进行，不会上传到任何第三方服务器。
+**说明**：本应用不集成任何第三方统计、分析、广告或推送 SDK。除下载第三方组件与检查更新产生的网络请求外，所有数据处理均在您的设备本地进行，不会上传到任何第三方服务器。
 
 ## 7. 信息的存储与跨境传输
 
 - **存储地点**：所有应用数据、配置文件和 AstrBot 相关数据均存储在您的设备本地，不会上传到任何服务器。
 - **存储期限**：数据将一直保存在您的设备上，直到您主动删除应用或清除应用数据。
-- **跨境传输**：本应用不进行任何个人信息的跨境传输。唯一的网络请求是在您主动检查更新时访问 GitHub API，该请求不包含任何个人信息。
+- **跨境传输**：本应用不进行任何个人信息的跨境传输。网络请求仅用于检查更新（访问 GitHub API）以及从上游下载第三方组件，这些请求不包含您的个人信息。
 
 ## 8. 信息安全
 
 我采用以下安全措施保护您的信息：
 
 - 所有数据均存储在您的设备本地，使用 Android 系统的应用沙箱机制隔离；
-- 检查更新时使用 HTTPS 加密传输；
+- 检查更新与组件下载使用 HTTPS 加密传输；
 - 应用采用最小权限原则，仅申请必要的系统权限；
 - 您可以通过应用内的备份功能自行备份重要数据到本地存储。
 
@@ -126,7 +129,6 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 如对本《隐私政策》或个人信息保护事宜有任何问题、意见或建议，请通过以下方式联系：
 - 邮箱：**SchoolF21@outlook.com**
 
-
 我将尽快审核并在不超过15个工作日内回复。
 
 ---
@@ -136,7 +138,7 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 ### 应用声明的权限
 | 权限名称 | 用途说明 | 实际使用情况 |
 |---------|---------|------------|
-| INTERNET | 网络访问 | ✅ 用于检查更新、WebView 访问 |
+| INTERNET | 网络访问 | ✅ 用于检查更新、下载组件、WebView 访问 |
 | ACCESS_NETWORK_STATE | 获取网络状态 | ✅ 用于判断网络连接 |
 | MANAGE_EXTERNAL_STORAGE | 管理外部存储 | ✅ 用于备份数据到下载目录 |
 | READ/WRITE_EXTERNAL_STORAGE | 读写外部存储 | ✅ Android 10 及以下设备备份 |
@@ -148,7 +150,8 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 
 ### 网络请求说明
 - **检查更新**：访问 GitHub API (api.github.com) 及镜像源，仅传输应用版本号，不包含任何个人信息
-- **WebView 访问**：访问本地服务 (127.0.0.1)，用于 AstrBot 和 OpenQQ 管理界面
+- **组件下载**：访问 GitHub、公开加速镜像、PyPI、npm、apt 源及 QQ 官方下载地址，用于安装或更新 AstrBot、NeroNet、LinuxQQ、Node.js、uv 等组件
+- **WebView 访问**：访问本地服务 (127.0.0.1)，用于 AstrBot、NeroNet、OpenQQ 的管理界面与 QQ 登录画面（noVNC）
 
 ### 数据收集清单
 本应用**不收集**以下信息：
@@ -164,4 +167,5 @@ _AstrBot-Bubble-Android-App-OpenQQ_ 是由基于「zz6zz666」与「AAswordman�
 本应用仅在本地处理：
 - ✅ 应用配置（存储在应用私有目录）
 - ✅ AstrBot 数据（存储在 Ubuntu 容器）
+- ✅ NeroNet / OpenQQ 配置与 QQ 登录态（存储在 Ubuntu 容器）
 - ✅ 用户主动创建的备份文件（存储在下载目录）

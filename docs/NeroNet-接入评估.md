@@ -657,3 +657,11 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
 - `ensure_linuxqq` 在 `is_installed` 分支**之前**调用：已装 NeroNet 但缺 QQ 的情况下，点「重装 NeroNet」也会补装 QQ
   （脚本仍会打印 `__NERONET_ALREADY_INSTALLED__` + `__NERONET_INSTALL_DONE__`）。
 - 环境管理 NeroNet 步骤描述改为「下载并安装 NeroNet 与 LinuxQQ（PRoot 实验支持，需要 QQ 已登录；更新频繁，建议定期重装）」。
+
+## 18. APK 39：隐私政策同步新名字 / NeroNet / 非官方声明
+
+- `assets/privacy_policy.md`（首次启动 PrivacyAgreePage 与 设置→隐私政策 共用）整份更新：
+  - 名字改「非官方 AstrBot 安卓 App · Na2Cr2O7 版（NeroNet 版）」，日期 2026/12/25，获取渠道链接改为本仓库；
+  - 顶部「非官方声明」：对 NeroNet 的二次打包属非官方、与 RinkaSK 项目组无关、未获认可或安全保证；非商业；不捆绑 QQ 安装包；
+  - 第三方组件补 NeroNet（默认适配器，非开源许可）、LinuxQQ（腾讯官方渠道下载）、下载源说明；
+  - 前台服务/WebView/权限/网络请求/数据清单等表述从「OpenQQ」改为「NeroNet / OpenQQ」。
