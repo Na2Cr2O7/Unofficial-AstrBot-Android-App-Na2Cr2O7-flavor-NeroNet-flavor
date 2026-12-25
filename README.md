@@ -357,6 +357,9 @@ App 内「设置 → 开源许可」也可以查看完整文本。
 以下为 **NeroNet 许可协议中文版（2.2.2）**，摘自 NeroNet 2.3.3 官方发行包的 `LICENSE.zh-CN.md`（原文未改）。
 中英文两版内容相同、效力相同，如有不一致以中文版为准；英文版见 [`LICENSES/NeroNet-LICENSE.txt`](LICENSES/NeroNet-LICENSE.txt)。
 
+>[!important]
+>下方的[LICENSE](LICENSE)应当指向[https://github.com/RinkaSK/NeroNet/blob/main/LICENSE](https://github.com/RinkaSK/NeroNet/blob/main/LICENSE)。
+
 ## NeroNet 许可协议
 
 版本：2.2.2（适用于 NeroNet 2.2.2 及以后的版本）
