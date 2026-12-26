@@ -44,6 +44,10 @@ fi
 for _ in $(seq 1 60); do
   if port_open; then
     log "NeroNet WebUI 已就绪: http://127.0.0.1:${NERONET_WEB_PORT}"
+    # 自动起登录画面（x11vnc + noVNC）：掉线/重启后无需再手动点「登录画面」。
+    if [ -f /root/neronet-vnc-start.sh ]; then
+      bash /root/neronet-vnc-start.sh >/dev/null 2>&1 || true
+    fi
     printf '__NERONET_START_DONE__\n'
     exit 0
   fi

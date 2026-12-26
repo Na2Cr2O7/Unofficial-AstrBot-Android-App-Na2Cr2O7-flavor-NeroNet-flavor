@@ -1609,9 +1609,6 @@ Future<bool> _anyFileExists(List<File> files) async {
                         case 'stopVnc':
                           await openqq.stopVnc();
                           break;
-                        case 'toggleAutoStopVnc':
-                          openqq.setAutoStopVnc(!openqq.autoStopVnc.value);
-                          break;
                         case 'openWebUi':
                           homeController.requestOpenOpenQQWebUi();
                           widget.onNavigate?.call(1);
@@ -1638,11 +1635,6 @@ Future<bool> _anyFileExists(List<File> files) async {
                       const PopupMenuItem(
                         value: 'stopVnc',
                         child: Text('停止登录画面'),
-                      ),
-                      CheckedPopupMenuItem<String>(
-                        value: 'toggleAutoStopVnc',
-                        checked: openqq.autoStopVnc.value,
-                        child: const Text('登录后自动关闭画面'),
                       ),
                       const PopupMenuItem(
                         value: 'openWebUi',

@@ -16,7 +16,6 @@ import 'terminal_controller.dart';
 
 class OpenQQDefaults {
   static const String storageKey = 'openqq_instance';
-  static const String autoStopVncKey = 'openqq_auto_stop_vnc';
 
   static const String version = 'v0.4.0';
   static const String installRoot = '/root/OpenQQ';
@@ -99,7 +98,6 @@ class OpenQQInstance {
 
 class OpenQQController extends GetxController {
   final OpenQQInstance instance = OpenQQInstance();
-  final RxBool autoStopVnc = true.obs;
   final RxBool busy = false.obs;
 
   HomeController get _home => Get.find<HomeController>();
@@ -119,7 +117,6 @@ class OpenQQController extends GetxController {
   Timer? _logPollTimer;
   Timer? _statusPollTimer;
   int _watchedLogOffset = 0;
-  bool _autoStopVncScheduled = false;
   int _astrBotLogOffset = 0;
 
   @override
@@ -143,18 +140,10 @@ class OpenQQController extends GetxController {
     if (stored is Map) {
       instance.applyStorage(Map<String, dynamic>.from(stored));
     }
-    final stop = box?.get(OpenQQDefaults.autoStopVncKey);
-    if (stop is bool) autoStopVnc.value = stop;
   }
 
   void _save() {
     box?.put(OpenQQDefaults.storageKey, instance.toStorage());
-  }
-
-  void setAutoStopVnc(bool value) {
-    autoStopVnc.value = value;
-    box?.put(OpenQQDefaults.autoStopVncKey, value);
-    update();
   }
 
   /// Called before AstrBot starts so the aiocqhttp token in AstrBot and
@@ -361,12 +350,12 @@ class OpenQQController extends GetxController {
     _logPollTimer = null;
     _statusPollTimer?.cancel();
     _statusPollTimer = null;
-    _autoStopVncScheduled = false;
     instance.stopping = true;
     busy.value = true;
     update();
     try {
       await _home.prepareTerminalEnvironment();
+      await _copyAssetsToUbuntu();
       final command = _ubuntuCommand('bash /root/openqq-stop.sh');
       await _home.terminalTabManager.addCommandTerminalTab(
         title: '停止 OpenQQ',
@@ -457,19 +446,10 @@ class OpenQQController extends GetxController {
     }
     _save();
     update();
-    if (autoStopVnc.value && !_autoStopVncScheduled) {
-      _autoStopVncScheduled = true;
-      Future<void>.delayed(const Duration(seconds: 3), () {
-        if (autoStopVnc.value && instance.running) {
-          unawaited(stopVnc());
-        }
-      });
-    }
   }
 
   void _watchOpenQQStatus() {
     _statusPollTimer?.cancel();
-    _autoStopVncScheduled = false;
     final mainTabs = _home.terminalTabManager.tabs;
     final mainTab = mainTabs.where((tab) => tab.id == 'fixed_astrbot');
     _astrBotLogOffset = mainTab.isEmpty ? 0 : mainTab.first.logText.length;

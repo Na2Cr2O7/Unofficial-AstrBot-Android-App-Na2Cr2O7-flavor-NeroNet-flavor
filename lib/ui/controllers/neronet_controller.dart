@@ -224,6 +224,7 @@ class NeroNetController extends GetxController {
     update();
     try {
       await _home.prepareTerminalEnvironment();
+      await _copyAssetsToUbuntu();
       final command = _ubuntuCommand('bash /root/neronet-stop.sh');
       await _home.terminalTabManager.addCommandTerminalTab(
         title: '停止 NeroNet',

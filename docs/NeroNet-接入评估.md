@@ -689,3 +689,15 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
   - `--run` 时调用 `ensure_uv_compatible`：发现 `uv --version` ≥ 0.14 → 下载 0.13.5 覆盖并 `UV_CACHE_DIR=$HOME/.cache/uv-0.13.5`（统一避开 0.14 的缓存布局）。下载失败不会阻断。
 - 设备实测：`uv --version` = 0.14.0；`/root/.cache/uv/files-v0/**` 全是指向已删除 `.tmp5W6Rb7/...` 的悬空链接；`rm -rf` 报 EPERM。
   手动 `curl -LsSf https://astral.sh/uv/0.13.5/install.sh | sh` 在本机网络下卡住；改用 GitHub 镜像下载 tarball 可下（15.1MB，约 200KB/s）。
+
+## 20. APK 41：x11vnc 登录画面常驻（不自动关）
+
+- 原因：OpenQQ 的 `autoStopVnc`（默认 true）在检测到登录成功 3 秒后调用 `stopVnc()` → 杀掉 x11vnc。
+  NeroNet 也可能掉线，需要随时在 noVNC 里看 QQ 窗口重新登录。
+- 改动：
+  - 删除 `autoStopVnc` 机制（默认值 / 定时器 / 菜单「登录后自动关闭画面」）；登录成功后不再自动关 x11vnc。
+  - `openqq-stop.sh` 只停 OpenQQ（node src/main.mjs 等），不再杀 QQ / Xvfb / x11vnc / websockify。
+  - `neronet-stop.sh` 改回只停 supervisor（不再 pkill QQ / Xvfb :90）。
+  - `neronet-start.sh` 在 5099 就绪后自动执行 `/root/neronet-vnc-start.sh`（起 x11vnc+websockify），掉线重启后不需要再手点「登录画面」。
+  - 两个控制器的 `stop()` 都先 `_copyAssetsToUbuntu()`，确保新脚本生效。
+- 手动「停止登录画面」(⋯ 菜单) 仍可显式停止 x11vnc。

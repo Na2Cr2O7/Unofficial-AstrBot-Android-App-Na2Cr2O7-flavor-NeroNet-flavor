@@ -23,10 +23,7 @@ if pgrep -f 'NeroNet-.*/app/index.mjs supervisor' >/dev/null 2>&1; then
   pkill -f 'NeroNet-.*/app/index.mjs supervisor' 2>/dev/null || true
 fi
 
-# 完整停止：同时结束 QQ 与虚拟显示，避免残留旧 QQ 进程导致下次 start
-# 认领到另一个 QQ 实例。下次 start.sh 会自动重新拉起 QQ（登录态沿用 ~/.config/QQ）。
-pkill -f '/opt/QQ/qq' 2>/dev/null || true
-pkill -f 'Xvfb :90' 2>/dev/null || true
-sleep 1
-log 'NeroNet 已停止（QQ 与虚拟显示也已关闭）'
+# 只停 supervisor。QQ / Xvfb :90 / x11vnc（登录画面）保持运行，
+# 这样 NeroNet 掉线或停止后仍能在 noVNC 里看到 QQ 窗口并重新登录。
+log 'NeroNet 已停止（QQ / 显示 / 登录画面保留）'
 printf '__NERONET_STOP_DONE__\n'
