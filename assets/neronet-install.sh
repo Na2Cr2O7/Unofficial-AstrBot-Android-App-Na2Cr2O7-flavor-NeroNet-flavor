@@ -83,6 +83,11 @@ ensure_deps() {
   command -v zbarimg >/dev/null 2>&1 || missing+=(zbar-tools)
   command -v qrencode >/dev/null 2>&1 || missing+=(qrencode)
   command -v aria2c >/dev/null 2>&1 || missing+=(aria2)
+  # 登录画面（noVNC）所需：x11vnc + websockify + novnc + xauth
+  command -v x11vnc >/dev/null 2>&1 || missing+=(x11vnc)
+  command -v websockify >/dev/null 2>&1 || missing+=(websockify)
+  [ -d /usr/share/novnc ] || missing+=(novnc)
+  command -v xauth >/dev/null 2>&1 || missing+=(xauth)
   if [ ! -e /usr/lib/aarch64-linux-gnu/libasound.so.2 ]; then
     missing+=(libasound2t64)
   fi

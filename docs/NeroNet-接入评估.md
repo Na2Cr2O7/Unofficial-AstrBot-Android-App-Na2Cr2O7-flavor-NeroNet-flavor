@@ -701,3 +701,12 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
   - `neronet-start.sh` 在 5099 就绪后自动执行 `/root/neronet-vnc-start.sh`（起 x11vnc+websockify），掉线重启后不需要再手点「登录画面」。
   - 两个控制器的 `stop()` 都先 `_copyAssetsToUbuntu()`，确保新脚本生效。
 - 手动「停止登录画面」(⋯ 菜单) 仍可显式停止 x11vnc。
+
+## 21. APK 42：NeroNet 安装依赖补 x11vnc / noVNC / websockify / xauth
+
+- 清空数据后只装 NeroNet（不装 OpenQQ）时容器里没有 x11vnc/websockify/novnc → 点「登录画面」报
+  `nohup: failed to run command 'x11vnc': No such file or directory`（实测）。
+- `neronet-install.sh` 的 `ensure_deps` 现在补装：x11vnc、websockify、novnc、xauth（与 openqq-install 一致）。
+- 实测（SSH）：apt 装好后 `bash /root/neronet-vnc-start.sh` → x11vnc(5901)+websockify(6081) 起、6081 OPEN；
+  `chrononet-stop.sh` 后 Xvfb :90 / QQ / x11vnc / websockify 都在（5099 关、6081 开）；
+  `neronet-start.sh` 重启后自动重起 VNC（新 x11vnc pid），5099+6081 均 OPEN。
