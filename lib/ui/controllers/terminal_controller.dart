@@ -1001,6 +1001,25 @@ fi
     }
   }
 
+  /// 安装并启动 SSH 服务器（openssh-server）。root 密码不在脚本里设置：
+  /// 需要用户自己在终端跑 `passwd root`（脚本会提示）。
+  Future<void> installSshd() async {
+    final root = Directory('$ubuntuPath/root');
+    await root.create(recursive: true);
+    await AssetsUtils.copyAssetToPath(
+      'assets/sshd-install.sh',
+      '${root.path}/sshd-install.sh',
+      forceCopy: true,
+    );
+    await terminalTabManager.addCommandTerminalTab(
+      title: '安装 SSH 服务器',
+      command: 'source ${RuntimeEnvir.homePath}/common.sh\n'
+          'login_ubuntu ${_shellSingleQuote('bash /root/sshd-install.sh')}\n',
+      showInTerminal: true,
+      onDoneMarker: '__SSHD_INSTALL_DONE__',
+    );
+  }
+
   Future<void> runEnvironmentStep({
     required String step,
     required String title,

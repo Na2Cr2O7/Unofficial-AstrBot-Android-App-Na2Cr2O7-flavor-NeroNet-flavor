@@ -710,3 +710,13 @@ App 里已增加 NeroNet 的安装 / 启动 / 停止 / WebUI / 对接 AstrBot �
 - 实测（SSH）：apt 装好后 `bash /root/neronet-vnc-start.sh` → x11vnc(5901)+websockify(6081) 起、6081 OPEN；
   `chrononet-stop.sh` 后 Xvfb :90 / QQ / x11vnc / websockify 都在（5099 关、6081 开）；
   `neronet-start.sh` 重启后自动重起 VNC（新 x11vnc pid），5099+6081 均 OPEN。
+
+## 22. APK 43：环境管理 → 扩展应用：SSH 服务器（安装 + 启动）
+
+- 新增 `_EnvStep('sshd', 'SSH 服务器', '安装并启动 SSH（openssh-server）；需先在终端 passwd root 设置密码', isExtension: true)`，排在 OpenCode 之后（属于 skip(4) 的「扩展应用」分组）。
+- `HomeController.installSshd()`：把 `assets/sshd-install.sh` 拷到 /root，起命令标签（onDoneMarker `__SSHD_INSTALL_DONE__`）跑 `login_ubuntu bash /root/sshd-install.sh`。
+- `assets/sshd-install.sh`：缺 openssh-server 则 apt 装；幂等向 `/etc/ssh/sshd_config` 追加
+  `Port 10022` / `PermitRootLogin yes` / `PasswordAuthentication yes`；`ssh-keygen -A`；重启 `/usr/sbin/sshd -p 10022`；
+  打印 `ssh root@<IP> -p 10022`；用 `passwd -S root` 检查密码状态，未设密码则提示「先在终端运行 passwd root」（**脚本不设置密码**）。
+- 环境状态：`_hasSshd()`（/usr/sbin/sshd + /etc/ssh/sshd_config 存在）→ 已安装显示绿勾/「重装」。
+- 设备实测状态：`/etc/ssh/sshd_config` 末尾已有用户加的 `Port 10022`、`PermitRootLogin yes`；`passwd -S root` → `P`（已设密码）。

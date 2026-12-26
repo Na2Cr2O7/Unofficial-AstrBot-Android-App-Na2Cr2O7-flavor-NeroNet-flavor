@@ -215,6 +215,18 @@ class _LauncherPageState extends State<LauncherPage>
       }
       return;
     }
+
+    if (step.id == 'sshd') {
+      try {
+        await homeController.installSshd();
+        await _refreshEnvironmentStatus();
+        _showSnack('SSH 服务器安装/启动已在终端运行');
+        widget.onNavigate?.call(2);
+      } catch (e) {
+        _showSnack('启动失败：$e');
+      }
+      return;
+    }
     if (!currentState.enabled) {
       _showSnack(
         _installerScriptState == _InstallerScriptState.valid
@@ -752,6 +764,7 @@ class _LauncherPageState extends State<LauncherPage>
       final neroNetReady = await _hasNeroNet();
       final astrBotReady = scriptReady && uvReady && await _hasAstrBot();
       final openCodeReady = scriptReady && baseCommandReady && await _hasOpenCode();
+    final sshdReady = await _hasSshd();
 
       if (!mounted) return;
       setState(() {
@@ -789,6 +802,10 @@ class _LauncherPageState extends State<LauncherPage>
           enabled: scriptReady && baseCommandReady,
         );
         homeController.isOpenCodeInstalled.value = openCodeReady;
+        _environmentStates['sshd'] = _EnvStepState(
+          installed: sshdReady,
+          enabled: true,
+        );
         _initialEnvironmentCheckComplete = true;
       });
     } catch (error) {
@@ -907,6 +924,11 @@ class _LauncherPageState extends State<LauncherPage>
     return false;
   }
 }
+
+  Future<bool> _hasSshd() async {
+    return await File('${scripts.ubuntuPath}/usr/sbin/sshd').exists() &&
+        await File('${scripts.ubuntuPath}/etc/ssh/sshd_config').exists();
+  }
 
 Future<bool> _anyFileExists(List<File> files) async {
     for (final file in files) {
@@ -3028,6 +3050,14 @@ Future<bool> _anyFileExists(List<File> files) async {
         const Icon(Icons.smart_toy_outlined),
         isExtension: true,
         reinstallDescription: '将重新下载 OpenCode 二进制文件。是否继续？',
+      ),
+      _EnvStep(
+        'sshd',
+        'SSH 服务器',
+        '安装并启动 SSH（openssh-server）；需先在终端 passwd root 设置密码',
+        const Icon(Icons.terminal_outlined),
+        isExtension: true,
+        reinstallDescription: '将重新安装 openssh-server 并重启 sshd。是否继续？',
       ),
     ];
 
