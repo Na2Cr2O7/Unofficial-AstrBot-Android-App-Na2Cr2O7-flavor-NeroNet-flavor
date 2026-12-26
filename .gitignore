@@ -205,3 +205,8 @@ temp/
 # NeroNet 评估用本地样本：发布包体积大，NeroNet/ 是上游仓库克隆，都不入库
 NeroNet-*.tar.gz
 /NeroNet/
+
+# QQPilot 评估用
+astrbot_plugin_qqpilot.zip
+QQPilotLinux-Next/
+astrbot_plugin_qqpilot/
